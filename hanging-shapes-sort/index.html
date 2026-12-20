@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hanging Shapes Sort</title><style>
+:root{font-family:ui-rounded,'Trebuchet MS',system-ui,sans-serif;color:#263449;background:#e9dec8;--cream:#fff9e9;--ink:#263449}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;justify-content:center;overscroll-behavior:none;background:radial-gradient(ellipse at 50% 0,#fff4dd,#e4d5b8);touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:focus-visible{outline:3px solid #277bb2;outline-offset:3px}button:disabled{opacity:.4;cursor:default}.game{width:min(100%,630px);min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px 14px max(20px,env(safe-area-inset-bottom));position:relative;overflow:hidden}.header{display:flex;justify-content:center;align-items:center;position:relative;min-height:74px}.title{text-align:center;font-weight:1000;line-height:.94;font-size:clamp(26px,6.8vw,43px);letter-spacing:-1.6px;color:#263449;text-shadow:0 2px 0 #fff}.title span{display:block;color:#e8a521;-webkit-text-stroke:1px #80541e;text-shadow:0 2px 0 #fff0a7,0 3px 0 #8e6329}.sound{position:absolute;right:0;top:8px;border:2px solid #fff9e9;background:#f6edda;border-radius:16px;width:42px;height:42px;box-shadow:0 3px 0 #cdbd9c;font-size:19px}.status{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;padding:0 7px}.level{background:#fff6e2;border:1px solid #dfcca8;border-radius:100px;padding:7px 15px;box-shadow:0 2px 0 #d8c29d}.progress{height:13px;background:#c5ac82;border:2px solid #fff4db;border-radius:20px;overflow:hidden;box-shadow:inset 0 2px 3px #8a683e44}.progress i{display:block;height:100%;background:linear-gradient(#ffe779,#e9aa23);border-radius:10px;transition:width .3s}.board{position:relative;flex:1;min-height:260px;display:flex;align-items:flex-start;justify-content:center;padding:16px 1px 0;isolation:isolate}.rail{position:absolute;top:64px;left:0;right:0;height:14px;background:linear-gradient(#f9d28e,#e5a95a 60%,#bc7d38);border-radius:5px;border:1px solid #c4904e;box-shadow:0 5px 6px #8d68452e;z-index:-1}.columns{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;width:100%;align-items:start}.column{border:0;background:none;min-width:0;padding:0;position:relative;display:flex;flex-direction:column;align-items:center;min-height:var(--height);outline-offset:-2px;border-radius:12px}.cap{width:90%;max-width:67px;height:46px;border-radius:11px 11px 8px 8px;display:grid;place-items:center;position:relative;background:linear-gradient(170deg,var(--light),var(--c) 65%,var(--dark));border:1px solid var(--dark);box-shadow:inset 0 3px 0 #ffffff66,0 3px 0 #0002;z-index:2}.cap:before{content:'';position:absolute;top:0;left:-2px;right:-2px;height:11px;border-radius:8px;background:linear-gradient(180deg,var(--light),var(--c));border-bottom:1px solid #0002}.cap svg{width:23px;height:23px;margin-top:7px;opacity:.95}.hook{width:16px;height:16px;border:3px solid #fff6dc;background:#b38c54;border-radius:50%;z-index:2;box-shadow:0 1px 2px #6c4e34aa;margin-top:0}.strand{display:flex;flex-direction:column;align-items:center;position:relative;width:100%;padding:5px 0 11px;min-height:calc(var(--size)*1.2);gap:3px}.strand:before{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 2px);width:4px;background:linear-gradient(90deg,#fff5,var(--c),var(--dark));border-radius:3px;z-index:-1}.strand:after{content:'';position:absolute;bottom:0;left:calc(50% - 3px);width:6px;height:7px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 65%,0 100%);z-index:-1}.anchored,.loose{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;position:relative}.anchored:empty,.loose:empty{display:none}.piece{width:var(--size);height:var(--size);max-width:100%;display:block;filter:drop-shadow(0 2px 1px #5e3c2840);flex:none}.piece.locked{filter:drop-shadow(0 1px 1px #5e3c2829)}.loose{transition:transform .18s;transform-origin:50% 0}.selected .loose{transform:translateY(-8px);filter:drop-shadow(0 0 5px #fff3a3) drop-shadow(0 7px 2px #a2723f25)}.selected .loose:before{content:'';position:absolute;inset:-3px 1px;border:2px solid #fff4ac;border-radius:14px;box-shadow:0 0 7px #f6c959;z-index:-1}.selected .cap{outline:2px solid #fff6aa;outline-offset:2px}.valid .cap{outline:3px solid #72b956;outline-offset:3px;animation:pulse 1.1s ease-in-out infinite}.vacant .strand{min-height:calc(var(--size)*1.65)}.emptylabel{font-size:10px;font-weight:800;color:#8c785c;margin-top:7px;min-height:12px}.hinted .cap{outline:3px dashed #e8a521;outline-offset:4px}.shake{animation:shake .25s}.land .loose,.land .anchored{animation:land .24s ease-out}.ghost{position:fixed;pointer-events:none;z-index:99;display:flex;flex-direction:column;align-items:center;gap:3px;filter:drop-shadow(0 7px 4px #8b633e55);transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .15s}.ghost .piece{width:100%;height:auto;aspect-ratio:1}.message{min-height:38px;display:grid;place-items:center;text-align:center;color:#79694f;font-size:13px;font-weight:750;padding:0 9px}.tools{display:flex;justify-content:center;gap:13px;padding:0 5px}.tool{width:80px;max-width:28%;min-height:66px;border:2px solid #fff8ea;border-radius:17px;background:linear-gradient(#fff9e9,#eee2c8);box-shadow:0 4px 0 #cbb995,0 5px 7px #9c81532a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:900}.tool svg{width:27px;height:27px;color:#29a8d0}.tool:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #cbb995}.tool.hint svg{color:#eab133}.tool.reset svg{color:#e47d49}.footer{font-size:11px;text-align:center;color:#968467}.overlay{position:absolute;inset:0;background:#e4d5b8bb;backdrop-filter:blur(5px);z-index:10;display:grid;place-items:center;padding:22px}.overlay[hidden]{display:none}.win{background:#fff7e4;border:3px solid #fff;border-radius:26px;padding:30px 20px;text-align:center;box-shadow:0 8px 0 #bca781,0 15px 30px #84643a44;width:min(100%,350px)}.win h2{font-size:32px;color:#38814a;margin:6px 0}.win p{font-weight:700}.next{border:0;border-radius:16px;background:linear-gradient(#7ed46b,#42a846);color:white;font-weight:900;font-size:18px;padding:14px 25px;box-shadow:0 4px 0 #28813b}.win .again{display:block;margin:16px auto 0;border:0;background:none;text-decoration:underline;font-weight:700}.burst{font-size:48px;color:#efb432;letter-spacing:5px}.hide{display:none!important}@keyframes pulse{50%{outline-offset:1px}}@keyframes shake{25%,75%{transform:translateX(4px)}50%{transform:translateX(-4px)}}@keyframes land{50%{transform:translateY(4px) scale(.97)}}@media(min-width:650px){.game{padding:24px 24px 20px}}@media(max-height:550px) and (orientation:landscape){.game{min-height:100dvh;gap:7px;padding:8px 12px}.header{min-height:42px}.title{font-size:25px}.title span{display:inline;margin-left:5px}.status{font-size:12px}.level{padding:3px 10px}.board{min-height:155px;padding-top:4px}.rail{top:45px}.cap{height:38px}.hook{height:13px;width:13px}.tools{gap:8px}.tool{min-height:44px;flex-direction:row;width:92px}.tool svg{width:21px;height:21px}.message{min-height:22px}.footer{display:none}.sound{top:0;height:32px;width:32px;font-size:15px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* v0.2: blue and gold, full-length slots, direct manipulation */
+:root{background:#348ad2;color:#173f71;--ink:#173f71}
+body{background:radial-gradient(ellipse at 50% 0%,#d1f4ff 0%,#87cfff 34%,#479de6 68%,#2b70c1 100%);background-attachment:fixed}
+.title{color:#174477;text-shadow:0 2px 0 #e8faff,0 3px 0 #3477ae44}
+.title span{color:#ffdb54;-webkit-text-stroke:1px #94651d;text-shadow:0 2px 0 #fff5b2,0 3px 0 #96651b}
+.sound,.level{background:linear-gradient(#fff5ba,#ffd968);border-color:#fff0aa;box-shadow:0 3px 0 #b88232;color:#204a7a}
+.status{color:#194779;text-shadow:0 1px 0 #ffffff50}
+.progress{background:#276aa5;border-color:#e6f7ff;box-shadow:inset 0 2px 3px #15477755}
+.progress i{background:linear-gradient(#fff29b,#ffc43d)}
+.rail{background:linear-gradient(#ffe99c,#f3c253 60%,#c58a28);border-color:#c28c36;box-shadow:0 4px 6px #185b9b45}
+.hook{border-color:#fff6c8;background:#b58a35;box-shadow:0 1px 2px #1b568f88}
+.column,.column *{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.column{cursor:grab}.column:active{cursor:grabbing}
+.strand,.vacant .strand{min-height:var(--strand-height);justify-content:flex-start;isolation:isolate}
+.strand:before,.strand:after{z-index:-2}
+.slotguides{position:absolute;top:5px;left:50%;width:var(--size);transform:translateX(-50%);pointer-events:none;z-index:-1;display:flex;flex-direction:column;gap:3px}
+.slotguides i{display:block;height:var(--size);position:relative}
+.slotguides i:before,.slotguides i:after{content:'';position:absolute;top:50%;height:2px;width:5px;border-radius:2px;background:var(--dark);opacity:.29}
+.slotguides i:before{left:calc(50% - 8px)}.slotguides i:after{right:calc(50% - 8px)}
+.selected .loose{transform:none;filter:none}.selected .loose:before{display:none}.selected .cap{outline:none}
+.selected .loose .piece{transform:translateY(-3px)}
+.touched .loose .piece{filter:drop-shadow(0 0 3px #fff7ab) drop-shadow(0 0 5px #ffdc55) drop-shadow(0 3px 2px #235c8e44)}
+.column.in-transit .loose{visibility:hidden}.column.drop-target .cap{outline:2px solid #fff5bb;outline-offset:3px}
+.column.drop-invalid .cap{outline:2px dashed #ee8e7c;outline-offset:3px}
+.emptylabel{color:#1b5186;text-shadow:0 1px 0 #d7f3ff88}
+
+.ghost{isolation:isolate;transition:none;filter:drop-shadow(0 5px 3px #123c6f55);will-change:transform;gap:3px;justify-content:flex-start}
+
+
+.ghost.dragging .piece{filter:drop-shadow(0 0 3px #fff5ae) drop-shadow(0 0 4px #ffdb5b)}
+.ghost.flying{transition:transform .28s cubic-bezier(.22,.72,.25,1)}
+.message{color:#164678;text-shadow:0 1px 0 #c5eaff88}
+.tool{background:linear-gradient(#fff4bb,#ffda69);border-color:#fff2a9;box-shadow:0 4px 0 #b7812c,0 6px 8px #1d568e40;color:#194779}
+.tool svg,.tool.hint svg,.tool.reset svg{color:#247dc3}.tool:active:not(:disabled){box-shadow:0 2px 0 #b7812c}
+.footer{color:#d6efff}.overlay{background:#265f9eb0}.win{background:#e7f6ff;box-shadow:0 8px 0 #2b659f,0 15px 30px #16447466}.next{background:linear-gradient(#ffe885,#ffc43c);color:#204a7a;box-shadow:0 4px 0 #bd862b}
+
+/* v0.3: faceted locked jewels and string-free, spring-following stacks. */
+.piece.locked{filter:drop-shadow(0 1px 1px #123f7466) drop-shadow(0 0 2px #f0fbff99)}
+.ghost,.ghost.flying{transition:none;height:auto;overflow:visible}
+.ghost .piece{will-change:transform;transform-origin:50% 50%}
+/* v0.9: synchronized crystal victory ripple. */
+.jewel-shimmer{opacity:0;pointer-events:none}
+.victory-shimmer .jewel-shimmer{animation:jewelSweep 190ms var(--shimmer-delay,0ms) ease-in-out both}
+.victory-shimmer .piece.locked{animation:jewelGlow 190ms var(--shimmer-delay,0ms) ease-in-out both}
+@keyframes jewelSweep{0%{transform:translateX(0);opacity:0}20%{opacity:.95}80%{opacity:.95}100%{transform:translateX(112px);opacity:0}}
+@keyframes jewelGlow{0%,100%{filter:drop-shadow(0 1px 1px #123f7466) drop-shadow(0 0 2px #f0fbff99)}45%{filter:brightness(1.35) drop-shadow(0 0 6px #eaffff) drop-shadow(0 0 3px #fff)}}
+
+/* v0.13: clear source and destination hint highlights. */
+.hint-source .loose .piece{filter:brightness(1.25) drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffe15c);animation:hintSource 1.1s ease-in-out infinite}
+.hint-destination .cap{outline:3px solid #e9ffff;outline-offset:3px;box-shadow:0 0 9px #b7ffff,0 0 14px #32e7ff;animation:hintDestination 1.1s ease-in-out infinite}
+.hint-destination .loose .piece:last-child,.hint-destination.vacant .anchored .piece:last-child{filter:brightness(1.2) drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #5effff);animation:hintDestinationPiece 1.1s ease-in-out infinite}
+.hint-destination.vacant .strand:before{background:linear-gradient(90deg,#90eeff,#f1ffff,#90eeff);box-shadow:0 0 8px #c8ffff;animation:hintRope 1.1s ease-in-out infinite}
+@keyframes hintSource{0%,100%{filter:brightness(1.12) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #ffe15c)}50%{filter:brightness(1.4) drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ffde49)}}
+@keyframes hintDestination{50%{outline-offset:5px;box-shadow:0 0 10px #fff,0 0 16px #5effff}}
+@keyframes hintDestinationPiece{50%{filter:brightness(1.4) drop-shadow(0 0 5px #fff) drop-shadow(0 0 9px #5effff)}}
+@keyframes hintRope{50%{box-shadow:0 0 13px #c8ffff}}
+</style></head><body><main class="game" id="game"><header class="header"><div class="title">Hanging <span>Shapes Sort</span></div><button class="sound" id="sound" aria-label="Toggle sound">♪</button></header><div class="status"><span class="level" id="level">Level 1</span><span id="moves">0 moves</span><span id="count">0 / 9</span></div><div class="progress" role="progressbar" aria-label="Shapes sorted" aria-valuemin="0" aria-valuemax="100"><i id="progress"></i></div><section class="board" aria-label="Sorting board"><div class="rail"></div><div class="columns" id="columns"></div></section><div class="message" id="message" aria-live="polite"></div><nav class="tools"><button class="tool" id="undo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 4 13l8 8M5 13h12c13 0 13 14 2 14"/></svg>Undo</button><button class="tool hint" id="hint"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 2a10 10 0 0 0-7 17c2 2 3 4 3 6h8c0-2 1-4 3-6a10 10 0 0 0-7-17zM12 27h8l-2 3h-4z"/></svg>Hint</button><button class="tool reset" id="reset"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11a12 12 0 1 1-1 12M6 3v9h9"/></svg>Reset</button></nav><div class="footer">Tap or drag to move</div><div class="overlay" id="overlay" hidden><div class="win"><div class="burst">✦ ★ ✦</div><h2>Beautifully sorted!</h2><p id="score"></p><button class="next" id="next">Next level</button><button class="again" id="again">Replay level</button></div></div></main>
+<script>
+const PALETTE=[['Blue','#2985ed','#8dcaff','#1553a9','circle'],['Pink','#ed5296','#ffa5c7','#ad2865','square'],['Green','#48bd72','#a2ef9d','#228546','pentagon'],['Gold','#efb82f','#ffe99a','#bb790c','diamond'],['Cyan','#21bdcf','#8df1f5','#087e9b','triangle'],['Purple','#a478e5','#d5b6ff','#6a43aa','hexagon'],['Orange','#ed8550','#ffc295','#af4d27','star']];
+const NEUTRAL=['Empty','#cbbda2','#f7eedb','#a28c6d',''];const $=id=>document.getElementById(id);let level=1,initial,state,history=[],selected=-1,hintPair=null,moves=0,muted=false,busy=false,serial=0,audio=null,touched=-1,gesture=null,levelSpan=0,winTimer=null;
+const clone=x=>JSON.parse(JSON.stringify(x));const total=x=>x.a.reduce((a,b)=>a+b,0);const empty=x=>x.p.every(p=>!p.length);const key=p=>p.map(x=>x.join('')).join('|');
+// A stack can attach to the exposed end of another stack if their colors match.
+function legal(p,s,d,allowJoin=true){if(s===d||!p[s]?.length||!p[d])return false;return p[d].length?allowJoin&&p[d].at(-1)===p[s][0]:d===p.length-1||p[s][0]===d}
+function transfer(p,s,d){const q=p.map(x=>x.slice());let stack=q[s];q[s]=[];let k=0;if(q[d].length){q[d].push(...stack);return {p:q,k,joined:true}}if(d!==q.length-1)while(k<stack.length&&stack[k]===d)k++;q[d]=stack.slice(k);return {p:q,k,joined:false}}
+function solve(p,allowJoin=true){if(allowJoin){const original=solve(p,false);if(original)return original;}let queue=[{p,first:null,depth:0}],seen=new Set([key(p)]);for(let i=0;i<queue.length;i++){const cur=queue[i];if(cur.p.every(x=>!x.length))return {first:cur.first,depth:cur.depth};for(let s=0;s<p.length;s++)for(let d=0;d<p.length;d++)if(legal(cur.p,s,d,allowJoin)){const z=transfer(cur.p,s,d).p,k=key(z);if(!seen.has(k)){seen.add(k);queue.push({p:z,first:cur.first||[s,d],depth:cur.depth+1})}}if(queue.length>150000)return null}return null}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function candidate(n,q,r){const a=Array(n).fill(q).concat(0),p=Array.from({length:n+1},()=>[]);for(let turn=0;turn<100;turn++){let opts=[],occ=p.filter(x=>x.length).length;for(let d=0;d<=n;d++)for(let s=0;s<=n;s++){if(s===d||p[s].length)continue;if(d===n){if(p[d].length&&p[d][0]!==s)opts.push([d,s,0,2]);continue}for(let k=1;k<=a[d];k++)if(k+p[d].length<=q+2&&(p[d].length||occ<n))opts.push([d,s,k,(p[d].length?5:2)/Math.sqrt(k)])}if(!opts.length)return null;let pick=r()*opts.reduce((t,o)=>t+o[3],0),o=opts.find(o=>(pick-=o[3])<=0)||opts.at(-1);const [d,s,k]=o;p[s]=Array(k).fill(d).concat(p[d]);p[d]=[];a[d]-=k;if(total({a})<=Math.max(0,n-3)&&p.slice(0,n).every(x=>x.length)&&!p[n].length)return {a,p,n,q}}return null}
+function generate(l){if(l===1)return {n:3,q:3,a:[0,0,0,0],p:[[1,2,0],[2,0,1],[0,1,2],[]]};const n=Math.min(7,3+Math.floor(l/2)),q=Math.min(5,3+Math.floor(l/3)),r=rng(l*52391+19);let best=null,score=-1,found=0;for(let i=0;i<250&&found<14;i++){let c=candidate(n,q,r);if(!c)continue;const s=solve(c.p,false);if(!s)continue;found++;const rank=s.depth-total(c)*.5;if(rank>score){best=c;score=rank}}if(best)return best;return {n,q,a:Array(n+1).fill(0),p:Array.from({length:n+1},(_,i)=>i===n?[]:Array(q).fill((i+1)%n))}}
+function shapePath(name){return {square:'<rect x="8" y="8" width="44" height="44" rx="9"',circle:'<circle cx="30" cy="30" r="24"',pentagon:'<path d="M30 5 Q32 5 35 8 L53 22 Q56 24 54 29 L47 49 Q46 53 41 53 H19 Q14 53 13 49 L6 29 Q4 24 7 22 L25 8 Q28 5 30 5Z"',diamond:'<path d="M30 5 Q33 5 36 9 L52 25 Q57 30 52 35 L36 51 Q30 57 24 51 L8 35 Q3 30 8 25 L24 9 Q27 5 30 5Z"',triangle:'<path d="M25 8 Q30 0 35 8 L55 45 Q59 53 50 53 H10 Q1 53 5 45Z"',hexagon:'<path d="M25 5 Q30 2 35 5 L50 14 Q54 16 54 21 V39 Q54 44 50 46 L35 55 Q30 58 25 55 L10 46 Q6 44 6 39 V21 Q6 16 10 14Z"',star:'<path d="M30 4 Q33 4 35 9 L41 21 L54 23 Q59 24 56 29 L46 39 L49 52 Q50 57 45 55 L30 48 L15 55 Q10 57 11 52 L14 39 L4 29 Q1 24 6 23 L19 21 L25 9 Q27 4 30 4Z"'}[name]}
+function jewelFacets(kind,id){
+  const vertices={square:[[8,8],[52,8],[52,52],[8,52]],circle:Array.from({length:12},(_,i)=>[30+26*Math.cos(-Math.PI/2+i*Math.PI/6),30+26*Math.sin(-Math.PI/2+i*Math.PI/6)]),pentagon:[[30,5],[55,24],[46,54],[14,54],[5,24]],diamond:[[30,3],[57,30],[30,57],[3,30]],triangle:[[30,1],[60,55],[0,55]],hexagon:[[30,3],[55,15],[55,45],[30,58],[5,45],[5,15]],star:[[30,2],[42,21],[58,24],[46,39],[49,57],[30,48],[11,57],[14,39],[2,24],[18,21]]}[kind];
+  const inner=vertices.map(([x,y])=>[30+(x-30)*.62,30+(y-30)*.62]);
+  const pts=v=>v.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ');
+  const facets=vertices.map((v,i)=>{const j=(i+1)%vertices.length,w=vertices[j],a=inner[i],b=inner[j],shade=(v[0]+w[0]+v[1]+w[1])/4<30;return `<polygon points="${pts([v,w,b,a])}" fill="${shade?'white':'#061d4f'}" opacity="${shade?.32+(i%2)*.13:.14+(i%2)*.10}"/><path d="M${v.join(' ')} L${a.join(' ')}" stroke="white" stroke-opacity=".27" stroke-width=".8"/>`}).join('');
+  return `<g clip-path="url(#${id}clip)">${facets}<polygon points="${pts(inner)}" fill="url(#${id}face)" stroke="white" stroke-opacity=".44" stroke-width=".8"/><path d="M10 32 L34 5 L42 5 L12 42Z" fill="white" opacity=".19"/><path d="M39 9 L40.6 14.4 L46 16 L40.6 17.6 L39 23 L37.4 17.6 L32 16 L37.4 14.4Z" fill="white" opacity=".97"/><circle cx="18" cy="38" r="1.8" fill="white" opacity=".8"/><rect class="jewel-shimmer" x="-50" y="-10" width="45" height="80" fill="url(#${id}shine)"/></g>`;
+}
+function piece(c,locked=false,cap=false){const [name,base,light,dark,kind]=PALETTE[c];let id='g'+serial++;const shape=shapePath(kind);return `<svg class="${cap?'symbol':'piece'}${locked?' locked':''}" viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="${id}" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="${light}"/><stop offset="${locked?'.23':'.36'}" stop-color="${base}"/><stop offset="${locked?'.68':'1'}" stop-color="${dark}"/>${locked?`<stop offset="1" stop-color="${base}"/>`:''}</linearGradient>${locked?`<clipPath id="${id}clip">${shape}/></clipPath><linearGradient id="${id}shine" x1="0" y1="1" x2="1" y2="0"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".92"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient><linearGradient id="${id}face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${light}"/><stop offset=".35" stop-color="${base}"/><stop offset=".65" stop-color="${base}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`:''}</defs>${shape} fill="${cap?dark:'url(#'+id+')'}" stroke="${dark}" stroke-width="2.4"/>${cap?'':locked?jewelFacets(kind,id):'<path d="M16 17Q20 11 27 12" fill="none" stroke="white" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>'}</svg>`}
+const WIN_CHIME_STEP=85,WIN_CHIME_COUNT=8,WIN_DELAY=800;
+let crystalReverb=null,lastGemPitch=null;
+function crystalRoom(){
+ if(crystalReverb)return crystalReverb;
+ const rate=audio.sampleRate,len=Math.ceil(rate*1.55),impulse=audio.createBuffer(2,len,rate);
+ for(let ch=0;ch<2;ch++){
+  const data=impulse.getChannelData(ch),pre=Math.floor(rate*(.018+ch*.006));
+  let smooth=0,seed=17491+ch*719;
+  for(let i=pre;i<len;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const noise=seed/4294967296*2-1,t=(i-pre)/rate;
+   smooth=.58*smooth+.42*noise;
+   data[i]=smooth*Math.exp(-4.9*t)*Math.min(1,t/.035);
+  }
+ }
+ const convolver=audio.createConvolver(),wet=audio.createGain();
+ convolver.buffer=impulse;wet.gain.value=.38;convolver.connect(wet);wet.connect(audio.destination);
+ crystalReverb=convolver;return convolver;
+}
+function say(x){$('message').textContent=x}function tone(type,k=1){
+ if(muted)return;
+ try{
+  audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume();const start=audio.currentTime;
+  // A struck bell or crystal is a single impact with several simultaneous resonances.
+  function partial(f,amp,t,decay,attack=.003,wave='sine',reverb=null){
+   const o=audio.createOscillator(),g=audio.createGain();o.type=wave;o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+decay);
+   o.connect(g);g.connect(audio.destination);if(reverb)g.connect(reverb);o.start(t);o.stop(t+decay+.015);o.onended=()=>{o.disconnect();g.disconnect()};
+  }
+  if(type==='place'){
+   const f=660;
+   [[1,.095,.29],[2,.035,.16],[2.76,.019,.095],[4.08,.008,.04]].forEach(([r,a,d])=>partial(f*r,a,start,d));return;
+  }
+  function crystalStrike(f,t,volume,room){
+   [[1,.065,.94],[1.003,.018,.79],[1.498,.021,.60],[2.01,.014,.43],[2.76,.009,.24],[3.92,.003,.09]].forEach(([r,a,d])=>partial(f*r,a*volume,t,d,.0025,'sine',room));
+  }
+  if(type==='win'){
+   // Ascending bar chime; all strikes finish before the victory overlay.
+   const room=crystalRoom(),steps=[0,2,4,7,9,12,14,16];
+   steps.forEach((pitch,i)=>crystalStrike(1318.51*Math.pow(2,pitch/12),start+i*WIN_CHIME_STEP/1000,.6*.55,room));
+   return;
+  }
+  if(type==='gem'){
+   // High, ringing crystal bell: a single strike with sustained glass modes and a stereo room tail.
+   const room=crystalRoom(),volume=.6/Math.sqrt(Math.max(1,k)*.35+.65);
+   for(let i=0;i<k;i++){
+    const pitches=[-3,-2,0,2,3,5].filter(p=>p!==lastGemPitch);
+    lastGemPitch=pitches[Math.floor(Math.random()*pitches.length)];
+    const t=start+i*.2,f=2093*Math.pow(2,lastGemPitch/12);
+    crystalStrike(f,t,volume,room);
+   }return;
+  }
+  const notes=type==='bad'?[155]:[310];
+  notes.forEach((f,i)=>partial(f,.075,start+i*.055,.17,.012,type==='bad'?'triangle':'sine'));
+ }catch(e){}
+}
+function sizeBoard(){if(!state)return;const longest=Math.max(state.q*2,levelSpan,...state.p.map((p,i)=>p.length+state.a[i]));levelSpan=longest;const w=$('columns').clientWidth/(state.n+1)-8;const h=innerHeight<550&&innerWidth>innerHeight?Math.max(115,innerHeight-220):Math.max(190,innerHeight-350);const size=Math.floor(Math.max(16,Math.min(56,w,(h-70)/longest-3)));$('columns').style.setProperty('--size',size+'px');$('columns').style.setProperty('--strand-height',(16+longest*size+Math.max(0,longest-1)*3)+'px');$('columns').style.setProperty('--height',Math.max(155,70+longest*(size+3)+26)+'px')}
+function render(){const {a,p,n,q}=state;const el=$('columns');el.classList.remove('victory-shimmer');el.style.setProperty('--cols',n+1);el.innerHTML=p.map((stack,i)=>{const [name,c,light,dark]=i===n?NEUTRAL:PALETTE[i];let classes=['column'];if(i===selected)classes.push('selected');if(i===touched&&i===selected)classes.push('touched');if(!stack.length)classes.push('vacant');if(i<n&&a[i]===q)classes.push('complete');if(hintPair?.[0]===i)classes.push('hint-source');if(hintPair?.[1]===i)classes.push('hint-destination');return `<button class="${classes.join(' ')}" data-i="${i}" style="--c:${c};--light:${light};--dark:${dark}" aria-label="${name} column, ${a[i]} sorted, ${stack.length?stack.map(x=>PALETTE[x][0]).join(', '):'vacant'}" aria-pressed="${selected===i}"><div class="cap">${i<n?piece(i,false,true):'<span style="font-size:20px;color:#877658;margin-top:7px">+</span>'}</div><div class="hook"></div><div class="strand"><div class="slotguides" aria-hidden="true">${Array.from({length:q},()=>'<i></i>').join('')}</div><div class="anchored">${Array.from({length:a[i]},()=>piece(i,true)).join('')}</div><div class="loose">${stack.map(x=>piece(x)).join('')}</div></div>${!stack.length?`<div class="emptylabel">${i===n?'BUFFER':a[i]===q?'SORTED':'OPEN'}</div>`:''}</button>`}).join('');$('level').textContent='Level '+level;$('moves').textContent=moves+' '+(moves===1?'move':'moves');$('count').textContent=total(state)+' / '+(n*q);const pct=100*total(state)/(n*q);$('progress').style.width=pct+'%';$('progress').parentNode.setAttribute('aria-valuenow',Math.round(pct));$('undo').disabled=!history.length;sizeBoard()}
+function start(l){clearTimeout(winTimer);winTimer=null;level=l;initial=generate(l);state=clone(initial);history=[];selected=-1;touched=-1;hintPair=null;moves=0;busy=false;levelSpan=0;$('overlay').hidden=true;say(l===1?'Tap or drag a stack to a matching color or the buffer.':'');render()}
+function reset(){clearTimeout(winTimer);winTimer=null;state=clone(initial);history=[];selected=-1;touched=-1;hintPair=null;moves=0;busy=false;levelSpan=0;$('overlay').hidden=true;say('');render()}
+function tap(i){if(busy||empty(state))return;let p=state.p;if(hintPair?.[0]===i&&selected===i){touched=i;render();return}hintPair=null;if(i===selected){selected=-1;touched=-1;say('');render();return}if(selected<0){if(p[i].length){selected=i;touched=i;tone('tap');say('Choose a matching end color or the empty buffer.');render()}else say('Select a hanging stack first.');return}if(legal(p,selected,i)){move(selected,i);return}if(p[i].length){selected=i;touched=i;tone('tap');say('Choose a matching end color or the empty buffer.');render();return}tone('bad');say('The top shape must match the exposed end color.');render();let b=$('columns').children[i];b.classList.add('shake')}
+function point(i){const col=$('columns').children[i],strand=col.querySelector('.strand'),a=col.querySelector('.anchored'),r=strand.getBoundingClientRect(),size=parseFloat(getComputedStyle($('columns')).getPropertyValue('--size'));return {x:r.left+(r.width-size)/2,y:r.top+5+(state.a[i]?a.getBoundingClientRect().height+3:0),w:size,h:Math.max(size,r.bottom-7-(r.top+5+(state.a[i]?a.getBoundingClientRect().height+3:0)))}}
+function makeGhost(s){
+ const pos=point(s),col=$('columns').children[s],loose=col.querySelector('.loose'),r=loose.getBoundingClientRect(),g=document.createElement('div');
+ pos.y=loose.firstElementChild?.getBoundingClientRect().top??r.top;g.className='ghost';g.style.cssText=`left:${pos.x}px;top:${pos.y}px;width:${pos.w}px`;
+ g.innerHTML=state.p[s].map(x=>piece(x)).join('');document.body.append(g);col.classList.add('in-transit');
+ const o={g,pos,dx:0,dy:0,links:Array.from(g.children,el=>({el,x:0,y:0,vx:0,vy:0})),last:performance.now(),frame:0,flight:null,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+ o.frame=requestAnimationFrame(t=>animateGhost(o,t));return o;
+}
+function offsetGhost(o,dx,dy){o.dx=dx;o.dy=dy;o.g.style.transform=`translate(${dx}px,${dy}px)`}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function animateGhost(o,now){
+ if(!o.g.isConnected)return;
+ const dt=clamp((now-o.last)/1000,0,.035);o.last=now;
+ let fade=1,finish=false;
+ if(o.flight){const f=o.flight,t=clamp((now-f.start)/f.travel,0,1),ease=1-Math.pow(1-t,3);offsetGhost(o,f.sx+(f.x-f.sx)*ease,f.sy+(f.y-f.sy)*ease);fade=1-clamp((now-f.start-f.travel)/f.settle,0,1);finish=now-f.start>=f.travel+f.settle;}
+ // Softer, more elastic spring chain with wider joint limits and less damping.
+ if(!o.reduced&&o.links.length){const size=o.pos.w,lim=size*.25,overall=size*.60,first=o.links[0];first.x=o.dx;first.y=o.dy;const sub=Math.max(1,Math.ceil(dt/.008)),h=dt/sub;
+  for(let step=0;step<sub;step++)for(let i=1;i<o.links.length;i++){
+   const a=o.links[i-1],b=o.links[i];b.vx+=( (a.x-b.x)*150-b.vx*13.5)*h;b.vy+=( (a.y-b.y)*150-b.vy*13.5)*h;b.x+=b.vx*h;b.y+=b.vy*h;
+   const nx=clamp(clamp(b.x,a.x-lim,a.x+lim),o.dx-overall,o.dx+overall),ny=clamp(clamp(b.y,a.y-lim*.55,a.y+lim*.55),o.dy-overall*.48,o.dy+overall*.48);if(nx!==b.x)b.vx*=.25;if(ny!==b.y)b.vy*=.25;b.x=nx;b.y=ny;
+  }
+  for(let i=0;i<o.links.length;i++){const b=o.links[i],a=o.links[Math.max(0,i-1)],x=(b.x-o.dx)*fade,y=(b.y-o.dy)*fade,angle=clamp(-(b.x-a.x)/(size+3)*57.3,-15,15)*fade;b.el.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg)`;}
+ }
+ if(finish){const done=o.flight.done;o.g.remove();done();return;}o.frame=requestAnimationFrame(t=>animateGhost(o,t));
+}
+function clearTargets(){for(const c of $('columns').children)c.classList.remove('drop-target','drop-invalid')}
+function fly(o,x,y,done){o.g.classList.remove('dragging');o.g.classList.add('flying');if(o.reduced){cancelAnimationFrame(o.frame);o.g.remove();done();return}const tx=x-o.pos.x,ty=y-o.pos.y,dist=Math.hypot(tx-o.dx,ty-o.dy);o.flight={start:performance.now(),sx:o.dx,sy:o.dy,x:tx,y:ty,travel:clamp(160+dist*.34,180,330),settle:165,done};}
+function victoryRipple(){
+ const cols=$('columns');
+ // A diagonal left-to-right sweep, staggered across the same eight beats as the chime.
+ for(let i=0;i<state.n;i++){
+  const gems=cols.children[i].querySelectorAll('.anchored .piece');
+  gems.forEach((gem,j)=>{
+   const phase=(.78*i/Math.max(1,state.n-1)+.22*j/Math.max(1,gems.length-1));
+   const beat=Math.round(phase*(WIN_CHIME_COUNT-1));
+   gem.style.setProperty('--shimmer-delay',`${beat*WIN_CHIME_STEP}ms`);
+  });
+ }
+ cols.classList.add('victory-shimmer');
+}
+function move(s,d,travel=null){if(busy||!legal(state.p,s,d))return;busy=true;clearTargets();const o=travel||makeGhost(s),target=point(d),r=transfer(state.p,s,d);if(r.joined){const last=$('columns').children[d].querySelector('.loose .piece:last-child');if(last)target.y=last.getBoundingClientRect().bottom+3;}touched=-1;fly(o,target.x,target.y,()=>{history.push({state:clone(state),moves});state.p=r.p;state.a[d]+=r.k;moves++;selected=state.p[d].length?d:-1;hintPair=null;busy=false;render();$('columns').children[d].classList.add('land');if(empty(state)){selected=-1;render();victoryRipple();tone('win');say('');$('score').textContent=`Level ${level} cleared in ${moves} moves!`;winTimer=setTimeout(()=>{winTimer=null;if(empty(state)){$('overlay').hidden=false}},WIN_DELAY)}else {if(r.k)tone('gem',r.k);else tone('place');if(!solve(state.p)){say('No solution found from here. Undo a move to try a different route.')}else say(r.k?`${r.k} ${r.k===1?'shape':'shapes'} snapped into place!`:r.joined?'Matching stacks joined!':'Stack moved to the buffer.')}})}
+const board=$('columns');
+function columnAt(x,y,source){
+ // Snap near-misses to the closest legal rope using the release pointer,
+ // not the lagging/swaying shapes. Keep deliberate invalid drops invalid.
+ const bounds=board.getBoundingClientRect();
+ const cols=Array.from(board.children);
+ if(!cols.length)return -1;
+ const rects=cols.map(c=>c.getBoundingClientRect());
+ const centers=rects.map(r=>(r.left+r.right)/2);
+ const pitch=centers.length>1?Math.abs(centers[1]-centers[0]):rects[0].width;
+ const radius=pitch*.76;
+ const margin=Math.max(40,pitch*.65);
+ if(x<centers[0]-radius||x>centers.at(-1)+radius||y<bounds.top-margin||y>bounds.bottom+margin)return -1;
+ let nearest=-1,best=Infinity,valid=-1,validDist=Infinity;
+ for(let i=0;i<cols.length;i++){
+   const dist=Math.abs(x-centers[i]);
+   if(dist<best){best=dist;nearest=+cols[i].dataset.i;}
+   if(legal(state.p,source,+cols[i].dataset.i)&&dist<validDist){validDist=dist;valid=+cols[i].dataset.i;}
+ }
+ // The legal zone extends beyond its own half-column into neighboring gaps.
+ // A drop clearly centered on an incompatible rope is still rejected.
+ return validDist<=radius?valid:nearest;
+}
+function trackDrag(g,e){
+ const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(!g.travel&&Math.hypot(dx,dy)>7&&state.p[g.s].length){selected=g.s;touched=g.s;if(hintPair?.[0]!==g.s){hintPair=null;for(const col of board.children)col.classList.remove('hint-source','hint-destination');}g.travel=makeGhost(g.s);g.travel.g.classList.add('dragging');}
+ if(g.travel)offsetGhost(g.travel,dx,dy);
+}
+board.addEventListener('pointerdown',e=>{if(busy||gesture||!e.isPrimary||e.button!==0)return;const col=e.target.closest('.column');if(!col)return;const i=+col.dataset.i;gesture={id:e.pointerId,s:i,x:e.clientX,y:e.clientY,travel:null,prevSelected:selected,prevTouched:touched};if(state.p[i].length){col.classList.add('touched');}board.setPointerCapture(e.pointerId)});
+board.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;trackDrag(g,e);if(g.travel){clearTargets();const d=columnAt(e.clientX,e.clientY,g.s);if(d>=0&&d!==g.s)board.children[d].classList.add(legal(state.p,g.s,d)?'drop-target':'drop-invalid')}});
+function finishPointer(e,cancel=false){const g=gesture;if(!g||g.id!==e.pointerId)return;if(!cancel)trackDrag(g,e);gesture=null;if(board.hasPointerCapture(e.pointerId))board.releasePointerCapture(e.pointerId);clearTargets();if(!g.travel){board.children[g.s]?.classList.remove('touched');if(!cancel)tap(g.s);return}const d=cancel?-1:columnAt(e.clientX,e.clientY,g.s);if(d>=0&&legal(state.p,g.s,d)){move(g.s,d,g.travel);return}busy=true;const o=g.travel;if(!cancel&&d>=0&&d!==g.s){tone('bad');say('Choose a matching end color or the empty buffer.')}fly(o,o.pos.x,o.pos.y,()=>{busy=false;selected=g.s;touched=-1;render()})}
+board.addEventListener('pointerup',e=>finishPointer(e));board.addEventListener('pointercancel',e=>finishPointer(e,true));board.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)finishPointer(e,true)});board.addEventListener('click',e=>{if(e.detail===0&&!gesture){const col=e.target.closest('.column');if(col)tap(+col.dataset.i)}});
+$('undo').onclick=()=>{if(busy||!history.length)return;clearTimeout(winTimer);winTimer=null;const h=history.pop();state=h.state;moves=h.moves;selected=-1;touched=-1;hintPair=null;$('overlay').hidden=true;say('');render()};$('hint').onclick=()=>{if(busy)return;const h=solve(state.p);if(!h){say('No solution found. Try undoing a move.');tone('bad');return}if(!h.first)return;hintPair=h.first;selected=h.first[0];touched=-1;render();say('Hint: move the glowing gold stack to the icy-blue highlight.');tone('tap')};$('reset').onclick=()=>{if(!busy)reset()};$('next').onclick=()=>start(level+1);$('again').onclick=reset;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪̸':'♪';$('sound').setAttribute('aria-pressed',muted);if(!muted)tone('tap')};window.addEventListener('resize',sizeBoard);start(1);
+</script></body></html>
