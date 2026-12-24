@@ -600,7 +600,6 @@
   }
   #debug-panel button:active{ background:#243440; }
 </style>
-<script src="../shuffle.js"></script>
 </head>
 <body>
 <div id="app">
@@ -1647,9 +1646,7 @@ document.getElementById('btn-submit-word').addEventListener('click', ()=>{
     } else {
       streak++;
       streakCountEl.textContent = streak;
-      showResultPopup('Correct!', 'correct', ()=>{
-        if(!window.GiddyShuffle?.nextGame()) newRound();
-      });
+      showResultPopup('Correct!', 'correct', ()=>{ newRound(); });
     }
   } else {
     showResultPopup('Wrong!', 'wrong');
@@ -1684,7 +1681,6 @@ document.getElementById('btn-respond-word').addEventListener('click', ()=>{
     logSession('  Respond: ' + word + ' (correct, ' + matchType + ')');
     lastResponseLetter = word[word.length-1]; // next transmission will shiritori-chain from this
     showResultPopup('Good Job!', 'correct', ()=>{
-      if(window.GiddyShuffle?.nextGame()) return;
       newRound();
       setTimeout(triggerTransmissionPlay, 600); // auto-play the next transmission after a short hold
     });
