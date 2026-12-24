@@ -1,0 +1,216 @@
+<!--
+  Web Weaver
+  v1.7
+  Changelog: menacing bee wind-up buzz and distinct victory / defeat jingles.
+  v1.6
+  Changelog: original procedural action sounds, purple mute toggle.
+  Changelog:
+  v1.5 - Last hostile capture wins immediately; victory fills remaining silk and meter to 100%.
+  v1.4 - White silk, animated thinning to dotted strands, chewing wiggle and silk crumbs.
+  v1.3 - Opaque insects, tighter catches, two-impact beetle web damage.
+  v1.2 - Victory sequence: freeze, woven fill, spider pounces, green splatter, 0.4s hold.
+  v1.1 - Spider movement +15%; mosquito damages only on direct contact during spinning or retreat.
+  v1.0 - Initial playable release: polygon cuts, retracting silk, nine enemy types, two pickups, procedural levels.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Web Weaver</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101016;color:#e4dff1;font-family:system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}body{display:grid;place-items:center;touch-action:none}button,a{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#stage{position:relative;transform-origin:center center;width:420px;--board-max-w:420px;display:flex;flex-direction:column;align-items:center;gap:0}#game-title,#info-row,#hud,#board-wrap,#home-row{width:var(--board-max-w);margin:0 auto}#game-title{text-align:center;font-size:29px;letter-spacing:.04em;font-weight:750;line-height:38px;color:#e6dafa}#info-row{display:flex;justify-content:flex-end}#btn-info{width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:900;border:2px solid #645394;background:transparent;color:#645394;display:grid;place-items:center;padding:0;margin-bottom:4px}#hud{padding:0 8px 10px;display:grid;gap:6px}.hudtop,.hudbottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.level{font-size:14px;font-weight:700;color:#cfc2e8}.hearts{font-size:23px;letter-spacing:2px;color:#ef668d;line-height:25px}.status{font-size:12px;color:#b2a3ce;min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meter{height:11px;border:1px solid #645394;border-radius:6px;overflow:hidden;background:#201b2d}.fill{height:100%;background:#a48ad7;width:0%;transition:width .1s linear}.pct{font-size:12px;color:#d4c6eb;font-variant-numeric:tabular-nums;white-space:nowrap}#board-wrap{height:480px;border:1px solid #29243a;border-radius:15px;background:#15131e;overflow:hidden;position:relative}canvas{display:block;width:100%;height:100%;touch-action:none}#home-row{display:flex;justify-content:center;margin:14px auto 0}#btn-hub{font-size:12px;font-weight:700;padding:6px 12px;border:1px solid #645394;color:#645394;border-radius:8px;text-decoration:none}#btn-info:active,#btn-hub:active{background:#64539425}#btn-debug-toggle{position:fixed;left:6px;bottom:6px;z-index:300;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;border:1px solid #2a2a2a;background:#15151b;color:#777;cursor:pointer}#debug-panel{position:fixed;left:6px;bottom:32px;z-index:300;display:none;flex-direction:column;gap:4px}#debug-panel.show{display:flex}#debug-panel button{font-size:10px;font-weight:700;padding:5px 9px;border-radius:5px;border:1px solid #444;background:#1b2830;color:#aaa;text-align:left}.overlay{position:absolute;inset:0;background:#0e0b18d9;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;z-index:5}.overlay.show{display:flex}.overlay h2{font-size:30px;margin:0 0 10px}.overlay p{font-size:15px;line-height:1.5;color:#d3c7e7;margin:5px 0 16px}.overlay button{background:#8870bb;color:white;border:0;border-radius:9px;padding:11px 25px;font-weight:700}.overlay .win{color:#8ee4a6}.overlay .lose{color:#f38aa7}#info{justify-content:flex-start;overflow:auto;touch-action:pan-y;text-align:left;padding:19px 22px}#info h2{font-size:21px;align-self:center}#info p{font-size:13px;margin:5px 0 9px}#info .guide{display:grid;grid-template-columns:26px 1fr;gap:5px 6px;font-size:12px;line-height:1.3;width:100%;margin:0 0 12px}#info button{align-self:center}#fireworks{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}#fireworks.show{display:block}#end button,#end h2,#end p{position:relative;z-index:7}.burst{position:absolute;width:10px;height:10px;border-radius:50%;animation:burst 1.15s ease-out forwards}@keyframes burst{0%{transform:translateY(65px) scale(.15);opacity:0}15%{opacity:1}100%{transform:translateY(-25px) scale(1.2);opacity:0}}#logbox{display:none;position:fixed;inset:10%;z-index:400;background:#1e192b;padding:12px;border-radius:10px}#logbox textarea{width:100%;height:85%;background:#100e19;color:white;user-select:text;-webkit-user-select:text;touch-action:pan-y}#logbox button{padding:7px}#stage,#board-wrap{touch-action:none}
+#home-row{gap:0;align-items:stretch}#btn-hub{border-radius:8px 0 0 8px}#btn-mute{font-size:12px;font-weight:700;padding:6px 12px;border:1px solid #645394;border-left:0;border-radius:0 8px 8px 0;background:transparent;color:#645394}#btn-mute:active{background:#64539425}
+</style></head>
+<body><main id="stage"><div id="game-title">Web Weaver</div><div id="info-row"><button id="btn-info" aria-label="How to play">?</button></div><div id="hud"><div class="hudtop"><span class="level" id="level">Level 1</span><span class="hearts" id="hearts" aria-label="3 hearts">♥♥♥</span><span class="pct" id="pct">0 / 90%</span></div><div class="meter" role="progressbar" aria-label="Web captured"><div class="fill" id="fill"></div></div><div class="hudbottom"><span class="status" id="status">🪰 Fly</span><span class="status" id="boost"></span></div></div><div id="board-wrap"><canvas id="board" width="420" height="480" aria-label="Web Weaver game board"></canvas><div class="overlay" id="end"><h2 id="end-title"></h2><p id="end-text"></p><button id="next">Next level</button></div><div id="fireworks"></div><div class="overlay" id="info"><h2>How to play</h2><p>Your spider runs along the open web's edge. <b>Hold</b> anywhere on the board (or Space) to spin across. <b>Release early</b> to retreat. Reach the opposite edge to claim territory. Capture 90% or trap every hostile bug to win. Ladybugs and butterflies do not prevent victory. Beetles weaken completed strands on impact and break them on a second impact. Keep the unfinished strand away from bugs. Mosquitoes are an exception: only direct contact with the spider during a crossing or retreat costs a heart.</p><div class="guide" id="guide"></div><button id="close-info">Play</button></div></div><div id="home-row"><a id="btn-hub" href="../">Home</a><button id="btn-mute" aria-label="Mute game">🔊</button></div></main><button id="btn-debug-toggle">Debug</button><div id="debug-panel"><button id="btn-debug-restart">Restart</button><button id="btn-logs">Logs</button></div><div id="logbox"><textarea readonly></textarea><button id="close-log">Close</button></div>
+<script src="../shuffle.js"></script>
+<script>
+'use strict';
+// All speeds are logical canvas units per second. Timings are seconds.
+const CFG={edge:96.6,spin:144.9,retreat:2.5,taut:.15,hearts:3,goal:.90,trapArea:.10,immune:2,boost:1.5,boostTime:10,beeSpawn:15,beeMax:4,beeWarn:.7,beeCooldown:5,chew:5,dualEvery:5,bonusChance:.27,winFill:.45,winHop:.32,winSplatter:.30,winPause:.40,beetleThin:.35,chewThin:.65};
+const $=id=>document.getElementById(id), cv=$('board'), ctx=cv.getContext('2d'), W=420,H=480, TAU=Math.PI*2;
+// Original procedural foley. All sound buffers are made locally, no assets or music.
+const SFX=(()=>{
+ let ac=null,bus=null,muted=false;const buffers={},active=new Set(),last={};
+ const specs={twang:.36,chew:.13,weaken:.38,snap:.24,bounce:.13,hop:.27,bite:.24,hurt:.29,spin:.18,retreat:.20,bee:.34,beeWarn:.70,win:1.35,lose:1.35,pickup:.23,split:.22};
+ try{muted=localStorage.getItem('webWeaverMuted')==='1'}catch{}
+ function ready(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{ac=new C();bus=ac.createGain();bus.gain.value=muted?0:.65;bus.connect(ac.destination)}catch{return}}if(ac.state==='suspended')ac.resume().catch(()=>{});}
+ function build(name){const sr=ac.sampleRate,d=specs[name],N=Math.ceil(sr*d),buf=ac.createBuffer(1,N,sr),out=buf.getChannelData(0);let lp=0,slow=0,phase=0,hold=0,seed=0x175ca+name.length*129;const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/2147483648-1};const sin=Math.sin,exp=Math.exp,T=2*Math.PI;
+ for(let i=0;i<N;i++){const t=i/sr,u=t/d,n=noise();lp+=.18*(n-lp);slow+=.027*(n-slow);const hp=n-lp;let y=0;
+ switch(name){
+ case 'twang':phase+=T*(155+115*exp(-t*28))/sr;y=(sin(phase)+.42*sin(phase*2.013)+.20*sin(phase*3.07)+.12*sin(phase*5.08))*exp(-t*14)*.42+hp*exp(-t*180)*.38;break;
+ case 'bounce':phase+=T*(92+100*exp(-t*50))/sr;y=.43*sin(phase)*exp(-t*38)+.16*lp*exp(-t*32)+.15*hp*exp(-t*130);break;
+ case 'chew':{let a=exp(-Math.abs(t-.016)*95)+.65*exp(-Math.abs(t-.057)*100)+.35*exp(-Math.abs(t-.092)*115);y=(.62*hp+.45*lp+.23*sin(T*175*t))*a*.38;break}
+ case 'weaken':{let k=Math.floor(t/.031),e=exp(-(t% .031)*175),gate=.35+.65*Math.abs(sin(k*13.2));phase+=T*(460-310*u)/sr;y=(hp*.48+sin(phase)*.21+lp*.19)*e*gate*(1-u);break}
+ case 'snap':phase+=T*(330-240*u)/sr;y=.52*hp*exp(-t*60)+.42*sin(phase)*exp(-t*24)+.16*lp*exp(-t*16);break;
+ case 'hop':{let env=sin(Math.PI*u)**1.5; y=(hp*.20+lp*.66+slow*.40)*env;break}
+ case 'bite':{let a=exp(-t*65),b=exp(-Math.abs(t-.052)*70);phase+=T*(145-80*u)/sr;y=(hp*.48+lp*.55)*a+.34*sin(phase)*exp(-t*20)+.45*slow*b+.20*hp*b;break}
+ case 'hurt':{let step=Math.floor(t/.042),f=[270,190,130,95,72,48,32][Math.min(6,step)];if(i%Math.max(1,Math.floor(sr/4200))===0)hold=n;phase+=T*f/sr;y=(.44*(sin(phase)>0?1:-1)+.24*hold)*exp(-t*8)*(1-u);y=Math.round(y*9)/9;break}
+ case 'spin':case 'retreat':{let e=sin(Math.PI*u);y=(hp*.13+lp*.37)*e*(.55+.45*sin(T*(name==='spin'?42:65)*t));break}
+ case 'bee':phase+=T*(105+135*u)/sr;y=(sin(phase)*.13+sin(phase*2)*.10+hp*.12)*sin(Math.PI*u);break;
+ case 'beeWarn':{ // Rough, rising wing buzz; a beating second wing and filtered air noise.
+   const f=118+68*u*u+4*sin(T*9*t)+2*sin(T*23*t);phase+=T*f/sr;
+   const other=phase*1.037+.35*sin(T*6*t), flutter=.76+.24*sin(T*(26*t+8*t*t));
+   const wing=x=>sin(x)+.55*sin(2*x)+.38*sin(3*x)+.25*sin(5*x)+.14*sin(7*x);
+   const env=Math.min(1,t/.045)*(.32+.68*u)*Math.min(1,(d-t)/.035);
+   y=(.19*wing(phase)+.12*wing(other)+.18*lp+.035*hp)*flutter*env;break}
+ case 'win':case 'lose':{
+   // Original small motifs: bright bell major arpeggio or descending soft nylon-like plucks.
+   const happy=name==='win',notes=happy?[[0,72],[.14,76],[.28,79],[.45,84],[.62,79],[.62,84],[.62,88]]:[[0,64],[.22,62],[.45,60],[.70,57]];
+   for(const [on,midi] of notes){const a=t-on;if(a<0)continue;const f=440*2**((midi-69)/12),z=T*f*a;
+     const attack=Math.min(1,a/(happy?.006:.003));
+     if(happy)y+=.18*attack*(sin(z)*exp(-a*5.4)+.37*sin(z*2.01)*exp(-a*10)+.19*sin(z*3.98)*exp(-a*15)+.07*sin(z*5.43)*exp(-a*19));
+     else y+=.27*attack*(sin(z)*exp(-a*6)+.44*sin(2*z)*exp(-a*12)+.17*sin(3*z)*exp(-a*19)+.055*hp*exp(-a*100));
+   }break}
+ case 'pickup':phase+=T*(450+250*u)/sr;y=(sin(phase)+.3*sin(phase*2.01))*exp(-t*15)*.18;break;
+ case 'split':y=(lp*.55+hp*.25)*(exp(-t*75)+.8*exp(-Math.abs(t-.07)*65))*.5;break;
+ }out[i]=Math.max(-.95,Math.min(.95,y))*Math.min(1,t/.002,(d-t)/.012);}
+ return buf;}
+ function play(name,volume=1,pitch=1){if(!ac||ac.state!=='running'||muted||document.hidden||active.size>=18||!specs[name])return;const now=ac.currentTime;if(name==='bounce'&&now-(last[name]??-1)<.055)return;last[name]=now;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buffers[name]||(buffers[name]=build(name));s.playbackRate.value=pitch*(['beeWarn','win','lose'].includes(name)?1:(.91+Math.random()*.18));g.gain.value=volume;s.connect(g);g.connect(bus);active.add(s);s.onended=()=>{active.delete(s);s.disconnect();g.disconnect()};s.start();return s}catch{}}
+ function cancel(s){if(s&&active.has(s)){try{s.stop()}catch{}active.delete(s)}}
+ function stop(){for(const s of active){try{s.stop()}catch{}}active.clear();}
+ function sync(){const el=$('btn-mute');el.textContent=muted?'🔇':'🔊';el.setAttribute('aria-label',muted?'Unmute game':'Mute game');el.setAttribute('aria-pressed',String(muted));}
+ function toggle(){ready();muted=!muted;try{localStorage.setItem('webWeaverMuted',muted?'1':'0')}catch{}if(bus){bus.gain.value=muted?0:.65;if(muted)stop()}sync()}
+ return{ready,play,cancel,stop,sync,toggle};
+})();
+SFX.sync();$('btn-mute').onclick=SFX.toggle;
+document.addEventListener('pointerdown',SFX.ready,{capture:true});document.addEventListener('keydown',SFX.ready,{capture:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)SFX.stop()});
+
+const species={fly:['🪰','Fly','Bounces around the open web.',67,9],roach:['🪳','Cockroach','Splits as its territory shrinks (maximum 3).',55,10],caterpillar:['🐛','Caterpillar','Chews through the newest accessible strand.',36,10],bee:['🐝','Bee','Warns, lunges, and breeds from the original bee.',53,10],scorpion:['🦂','Scorpion','Patrols the active perimeter.',47,11],mosquito:['🦟','Mosquito','Chases the spider; only direct contact during a crossing or retreat hurts. Its touch cannot break unfinished silk.',62,9],ant:['🐜','Ant','A group slows the spider on the perimeter.',39,7],snail:['🐌','Snail','Leaves a temporary slow slime trail.',27,10],beetle:['🪲','Beetle','First bounce weakens a completed strand; the next breaks it.',44,11],ladybug:['🐞','Ladybug','Restores one heart when captured.',40,8],butterfly:['🦋','Butterfly','Boosts movement and spinning for 10 seconds.',47,9]};
+const kinds=Object.keys(species).slice(0,9); $('guide').innerHTML=Object.values(species).map(s=>`<span>${s[0]}</span><span><b>${s[1]}:</b> ${s[2]}</span>`).join('');
+const p=(x,y)=>({x,y}), add=(a,b)=>p(a.x+b.x,a.y+b.y), sub=(a,b)=>p(a.x-b.x,a.y-b.y), mul=(a,n)=>p(a.x*n,a.y*n), dot=(a,b)=>a.x*b.x+a.y*b.y, cross=(a,b)=>a.x*b.y-a.y*b.x, len=a=>Math.hypot(a.x,a.y), unit=a=>mul(a,1/(len(a)||1)), dist=(a,b)=>len(sub(a,b)), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>add(a,mul(sub(b,a),t));
+function area(poly){return Math.abs(poly.reduce((s,a,i)=>s+cross(a,poly[(i+1)%poly.length]),0))/2}function center(poly){return mul(poly.reduce(add,p(0,0)),1/poly.length)}function near(a,b,q){let d=sub(b,a);return mix(a,b,clamp(dot(sub(q,a),d)/(dot(d,d)||1),0,1))}function segdist(a,b,q){return dist(near(a,b,q),q)}function norm(a,b){let d=unit(sub(b,a));return p(-d.y,d.x)}
+function inside(poly,q,tol=.02){return poly.every((a,i)=>dot(sub(q,a),norm(a,poly[(i+1)%poly.length]))>=-tol)}
+function clean(poly){let out=[];for(const a of poly)if(!out.length||dist(a,out.at(-1))>.001)out.push(a);if(out.length>1&&dist(out[0],out.at(-1))<.001)out.pop();return out}
+function clip(poly,a,b,sign){let out=[],d=unit(sub(b,a));for(let i=0;i<poly.length;i++){let u=poly[i],v=poly[(i+1)%poly.length],f=sign*cross(d,sub(u,a)),g=sign*cross(d,sub(v,a));if(f>=-1e-6)out.push(u);if((f>1e-6&&g< -1e-6)||(f< -1e-6&&g>1e-6))out.push(mix(u,v,f/(f-g)))}return clean(out)}
+function perimeter(poly){return poly.reduce((s,a,i)=>s+dist(a,poly[(i+1)%poly.length]),0)}function locate(poly,s){let total=perimeter(poly);s=((s%total)+total)%total;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],l=dist(a,b);if(s<l-1e-7||i===poly.length-1)return {q:mix(a,b,clamp(s/l,0,1)),edge:i};s-=l}return {q:poly[0],edge:0}}
+function nearestPath(poly,q){let best=Infinity,s=0,offset=0;for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],v=near(a,b,q),d=dist(q,v);if(d<best){best=d;s=offset+dist(a,v)}offset+=dist(a,b)}return s}
+function intersect(poly,a,d){let best=Infinity,hit=null;for(let i=0;i<poly.length;i++){let b=poly[i],e=sub(poly[(i+1)%poly.length],b),den=cross(d,e);if(Math.abs(den)<1e-8)continue;let r=sub(b,a),t=cross(r,e)/den,u=cross(r,d)/den;if(t>.05&&u>=-1e-6&&u<=1+1e-6&&t<best){best=t;hit=add(a,mul(d,t))}}return hit}
+function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+let pendingWin=null;
+let seedBase=(Math.random()*2**31)|0, rand=Math.random, level=1, outer=[],poly=[],origArea=0, history=[],bugs=[],trails=[],player,held=false,ptr=null,mode='edge',cut=null,hearts=3,clock=0,immune=0,boost=0,chewing=null,tauts=[],ended=false,paused=false,flash=0,message='',messageUntil=0,log=[],uid=0,fireTimer=null;
+function logEvent(s){log.push(`[${Math.round(clock*1000)}ms L${level}] ${s}`);if(log.length>2000)log.shift()}
+function note(s,t=2.4){message=s;messageUntil=clock+t;logEvent(s)}
+function makeBoard(n){let type=n===1?0:Math.floor(rand()*6),cx=210,cy=239,rx=163,ry=182; if(type===0){let w=270+rand()*50,h=310+rand()*42;return [p(cx-w/2,cy-h/2),p(cx+w/2,cy-h/2),p(cx+w/2,cy+h/2),p(cx-w/2,cy+h/2)]}let count=[4,4,6,8,32,5][type],rotation=type===1?-Math.PI/2:type===4?0:-Math.PI/2+(rand()-.5)*.45;return Array.from({length:count},(_,i)=>p(cx+rx*Math.cos(rotation+i*TAU/count),cy+ry*Math.sin(rotation+i*TAU/count)))}
+function interiorPoint(){let c=center(poly);for(let i=0;i<80;i++){let q=p(45+rand()*330,45+rand()*390);if(inside(poly,q)&&poly.every((a,j)=>segdist(a,poly[(j+1)%poly.length],q)>18))return q}return c}
+function makeBug(type,q=null,opts={}){let s=species[type],a=rand()*TAU;let b={id:++uid,type,q:q||interiorPoint(),v:p(Math.cos(a)*s[3],Math.sin(a)*s[3]),r:s[4],speed:s[3],group:uid,original:true,spawn:clock+CFG.beeSpawn,attack:'idle',cool:clock+1,until:0,path:0,lastTrail:clock,dir:rand()<.5?-1:1,...opts};if(type==='scorpion'||type==='ant'){b.path=opts.path??rand()*perimeter(poly);b.q=locate(poly,b.path).q}return b}
+function start(n){SFX.stop();if(fireTimer){logEvent('Fireworks: end cue');clearInterval(fireTimer);fireTimer=null}pendingWin=null;$('fireworks').classList.remove('show');$('fireworks').replaceChildren();$('end').classList.remove('show');$('info').classList.remove('show');$('debug-panel').classList.remove('show');level=n;rand=rng(seedBase+n*7919);clock=0;hearts=CFG.hearts;immune=0;boost=0;ended=false;paused=false;held=false;ptr=null;mode='edge';cut=null;history=[];trails=[];tauts=[];chewing=null;flash=0;message='';messageUntil=0;uid=0;outer=makeBoard(n);poly=outer.slice();origArea=area(poly);player={s:0,q:poly[0]};bugs=[];let type=n<=9?kinds[n-1]:kinds[Math.floor(rand()*kinds.length)];let types=[type];if(n%CFG.dualEvery===0){let pool=kinds.filter(t=>!( ['roach','bee'].includes(type)&&['roach','bee'].includes(t)));types.push(pool[Math.floor(rand()*pool.length)])}for(const t of types){if(t==='ant'){let path=perimeter(poly)*.45;for(let i=0;i<3;i++)bugs.push(makeBug(t,null,{path:path+i*18,dir:1,group:uid+1,original:i===0}))}else{let b=makeBug(t);if(t==='scorpion'){b.path=perimeter(poly)*.48;b.q=locate(poly,b.path).q}bugs.push(b)}}if(n>1&&rand()<CFG.bonusChance)bugs.push(makeBug(rand()<.5?'ladybug':'butterfly'));logEvent('Start; '+types.join(', ')+'; polygon '+poly.length+' vertices');updateHud();draw()}
+function beneficial(b){return b.type==='ladybug'||b.type==='butterfly'}function boundaryBug(b){return b.type==='ant'||b.type==='scorpion'}function goal(){return pendingWin?pendingWin.goal:CFG.goal}function progress(){return clamp(1-area(poly)/origArea,0,1)}
+function displayProgress(){if(!pendingWin)return progress();const f=clamp((clock-pendingWin.start-CFG.taut)/CFG.winFill,0,1);return pendingWin.fromProgress+(1-pendingWin.fromProgress)*f}
+function updateHud(){$('level').textContent='Level '+level;$('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(CFG.hearts-hearts);$('hearts').setAttribute('aria-label',hearts+' hearts');let f=displayProgress();$('pct').textContent=Math.floor(f*100+1e-7)+' / '+(pendingWin?100:Math.round(goal()*100))+'%';$('fill').style.width=(f*100)+'%';let counts={};for(const b of bugs)counts[b.type]=(counts[b.type]||0)+1;let label=Object.keys(counts).map(t=>species[t][0]+' '+species[t][1]+(counts[t]>1?' ×'+counts[t]:'')).join(' · ');$('status').textContent=clock<messageUntil?message:chewing?'🐛 Chewing · '+Math.max(0,CFG.chew-(clock-chewing.start)).toFixed(1)+'s':label||'Finish weaving';$('boost').textContent=boost>clock?'🦋 '+Math.ceil(boost-clock)+'s':''}
+function remap(){player.s=nearestPath(poly,player.q);player.q=locate(poly,player.s).q;for(const b of bugs){if(boundaryBug(b)){b.path=nearestPath(poly,b.q);b.q=locate(poly,b.path).q}else constrain(b)}}
+// Damage is generated by a genuine inward-to-outward physics bounce, never by remapping.
+function strandAt(a,z,q){for(let i=history.length-1;i>=0;i--){let h=history[i];if(segdist(h.a,h.b,q)<.05&&Math.abs(cross(unit(sub(z,a)),unit(sub(h.b,h.a))))<.0001)return h}return null}
+function breakStrand(h,reason){const i=history.indexOf(h);if(i<0)return; SFX.play('snap',.8);if(mode!=='edge')abortCut('web reopened');const removed=history.splice(i);poly=h.before;tauts=tauts.filter(t=>!removed.some(r=>r.a===t.a&&r.b===t.b));if(chewing)logEvent('Chew: end cue (web reopened)');chewing=null;remap();note(reason);}
+function beetleImpact(h){if(!history.includes(h))return;h.hits=(h.hits||0)+1;if(h.hits===1){h.weakenedAt=clock;SFX.play('weaken',.65);note('🪲 Web weakened');logEvent('Beetle: first impact')}else{logEvent('Beetle: second impact');breakStrand(h,'🪲 Web broken')}}
+function constrain(b,impact=false){let c=center(poly),hit=null,bounce=0;for(let j=0;j<5;j++)for(let i=0;i<poly.length;i++){let a=poly[i],z=poly[(i+1)%poly.length],n=norm(a,z),d=dot(sub(b.q,a),n),pad=Math.min(b.r*.75,Math.max(0,dot(sub(c,a),n)*.65));if(d<pad){b.q=add(b.q,mul(n,pad-d+.001));let vn=dot(b.v,n);if(vn<0){if(impact)bounce=Math.max(bounce,-vn);if(impact&&b.type==='beetle'&&!hit)hit=strandAt(a,z,near(a,z,b.q));b.v=sub(b.v,mul(n,2*vn))}}}if(!inside(poly,b.q,.5))b.q=c;if(hit)beetleImpact(hit);else if(bounce>7&&clock-(b.lastBounce??-1)>.14){b.lastBounce=clock;SFX.play('bounce',Math.min(.46,.16+bounce/200),b.type==='snail'?.8:b.type==='fly'?1.18:1)}}
+function startCut(){if(ended||paused||mode!=='edge')return;let l=locate(poly,player.s),a=l.q,d=norm(poly[l.edge],poly[(l.edge+1)%poly.length]),b=intersect(poly,a,d);if(!b||dist(a,b)<12)return;let parts=[clip(poly,a,b,1),clip(poly,a,b,-1)];if(parts.some(x=>x.length<3||area(x)<35))return;cut={a,b,length:dist(a,b),t:0,parts};mode='spin';SFX.play('spin',.30);logEvent('Spin: start cue')}
+function release(){held=false;if(mode==='spin'){mode='retreat';SFX.play('retreat',.28);logEvent('Spin: end cue (aborted)');logEvent('Retreat: start cue')}}
+function abortCut(reason){if(mode==='spin')logEvent('Spin: end cue ('+reason+')');if(mode==='retreat')logEvent('Retreat: end cue ('+reason+')');if(cut){player.q=cut.a;player.s=nearestPath(poly,player.q)}cut=null;mode='edge'}
+function press(){if(ended||paused||held||pendingWin)return;held=true;if(mode==='retreat'){mode='spin';SFX.play('spin',.30);logEvent('Retreat: end cue (resumed)');logEvent('Spin: start cue (resumed)')}else startCut()}
+function collect(b){if(b.type==='ladybug'){SFX.play('pickup',.45,.9);hearts=Math.min(CFG.hearts,hearts+1);note('🐞 Heart restored')}else if(b.type==='butterfly'){SFX.play('pickup',.42,1.25);boost=clock+CFG.boostTime;note('🦋 Speed boost')}else{if(!pendingWin)SFX.play('bite',.54);logEvent('Captured '+b.type+' #'+b.id)}}
+function complete(){let {a,b,parts}=cut,areas=parts.map(area);let groups=[[],[]];for(const bug of bugs){let v=cross(sub(b,a),sub(bug.q,a));let idx=v>=0?0:1;if(Math.abs(v)<1e-6&&boundaryBug(bug))idx=areas[0]>areas[1]?0:1;groups[idx].push(bug)}let captured=0;{let danger=groups.map(g=>g.filter(x=>!beneficial(x)).length);if(!danger[0]&&!danger[1])captured=areas[0]<=areas[1]?0:1;else if(!danger[0]||!danger[1]){let occupied=danger[0]?0:1,empty=1-occupied;captured=areas[occupied]/origArea<=CFG.trapArea?occupied:empty}else captured=areas[0]<=areas[1]?0:1}let remaining=1-captured;let rec={before:poly,captured:parts[captured],a,b,hits:0};history.push(rec);poly=parts[remaining];const caught=groups[captured];for(const bug of caught)SFX.cancel(bug.warnSound);bugs=groups[remaining];if(chewing)logEvent('Chew: end cue (new cut)');chewing=null;player.q=b;cut=null;mode='edge';const winning=progress()+1e-6>=goal()||!bugs.some(b=>!beneficial(b));for(const bug of caught)if(!winning||beneficial(bug))collect(bug);if(winning){player.s=nearestPath(poly,player.q);player.q=locate(poly,player.s).q}else remap();tauts.push({a,b,start:clock});logEvent('Spin: end cue (connected)');SFX.play('twang',.85,clamp(170/dist(a,b),.75,1.6));logEvent('Taut: start cue');logEvent('Capture '+Math.round(progress()*100)+'%');if(winning){beginVictory(rec,caught);return}for(const bug of bugs.filter(x=>x.type==='roach'&&x.original)){let members=bugs.filter(x=>x.group===bug.group&&x.type==='roach');let wanted=progress()>=.72?3:progress()>=.40?2:1;bug.splits=bug.splits||1;if(wanted>bug.splits){for(let k=bug.splits;k<wanted;k++){let child=makeBug('roach',add(bug.q,mul(unit(p(rand()-.5,rand()-.5)),12)),{group:bug.group,original:false,r:8,speed:70});child.v=mul(unit(child.v),70);constrain(child);bugs.push(child)}bug.splits=wanted;bug.r=8;bug.speed=70;bug.v=mul(unit(bug.v),70);SFX.play('split',.55);note('🪳 Cockroach split')}}}
+// Victory is its own clock-driven state. No enemies move, attack, breed or chew during it.
+function beginVictory(rec,caught){
+  for(const bug of bugs)SFX.cancel(bug.warnSound);
+  const targetGoal=goal(), frozen=[...caught,...bugs].filter(b=>!beneficial(b)).map(b=>({...b,q:{...b.q},attack:'idle',warnSound:null}));
+  for(const bug of bugs)if(beneficial(bug))collect(bug);
+  bugs=frozen; held=false; ptr=null; mode='victory'; flash=0; immune=0;
+  const queue=[]; let q={...player.q}, at=CFG.taut+CFG.winFill;
+  const pool=frozen.slice();
+  while(pool.length){pool.sort((a,b)=>dist(q,a.q)-dist(q,b.q));const bug=pool.shift();
+    queue.push({bug,from:q,start:at,hit:at+CFG.winHop,done:false,particles:[]});q={...bug.q};at+=CFG.winHop+CFG.winSplatter;
+  }
+  pendingWin={start:clock,fromProgress:progress(),rec,region:poly.slice(),queue,end:at+CFG.winPause,goal:targetGoal,hop:0,phase:'tightening'};
+  logEvent('Victory: enemies frozen');
+}
+function updateVictory(){
+  const v=pendingWin,t=clock-v.start;
+  v.hop=0;
+  const phase=t<CFG.taut?'tightening':t<CFG.taut+CFG.winFill?'weaving':t<v.end-CFG.winPause?'pouncing':'pause';
+  if(phase!==v.phase){v.phase=phase;logEvent('Victory: '+phase)}
+  for(const s of v.queue){
+    if(t<s.start)break;
+    if(!s.hopSound){s.hopSound=true;SFX.play('hop',.65)}
+    if(t<s.hit){const f=clamp((t-s.start)/CFG.winHop,0,1),ease=f*f*(3-2*f);player.q=mix(s.from,s.bug.q,ease);v.hop=Math.sin(Math.PI*f);break}
+    if(!s.done){s.done=true;player.q={...s.bug.q};bugs=bugs.filter(b=>b.id!==s.bug.id);collect(s.bug);
+      const random=rng(s.bug.id*1951+level*53);s.particles=Array.from({length:26},(_,i)=>{const a=i*TAU/26+(random()-.5)*.65,speed=35+random()*95;return {v:p(Math.cos(a)*speed,Math.sin(a)*speed),r:1.4+random()*2.6,h:89+random()*39}});
+      SFX.play('bite',.95);logEvent('Victory: green splatter #'+s.bug.id);
+    }
+  }
+  if(t+1e-7>=v.end){v.phase='cleared';finish(true)}
+}
+function drawVictoryWeb(region,rec,f){
+  if(f<=0)return;
+  const c=center(region), n=norm(rec.a,rec.b), sign=dot(sub(c,rec.a),n)>=0?1:-1, d=mul(n,sign);
+  const extent=Math.max(1,...region.map(q=>dot(sub(q,rec.a),d)));
+  const end=add(rec.a,mul(d,extent*f+1));const tangent=unit(sub(rec.b,rec.a));
+  ctx.save();path(region);ctx.clip();
+  // Reveal silk from the new strand toward the far edge of each caught region.
+  path([add(rec.a,mul(tangent,-1000)),add(rec.a,mul(tangent,1000)),add(end,mul(tangent,1000)),add(end,mul(tangent,-1000))]);ctx.clip();
+  ctx.fillStyle='#3d3151';ctx.fillRect(0,0,W,H);
+  const rim=[];for(let i=0;i<region.length;i++){const a=region[i],b=region[(i+1)%region.length],count=Math.max(1,Math.ceil(dist(a,b)/42));for(let k=0;k<count;k++)rim.push(mix(a,b,k/count))}
+  ctx.strokeStyle='#ffffff90';ctx.lineWidth=.9;
+  for(const q of rim){ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+  const rings=Math.max(3,Math.min(10,Math.ceil(Math.max(...rim.map(q=>dist(c,q)))/15)));
+  for(let k=1;k<=rings;k++){
+    const u=k/(rings+1),pts=rim.map(q=>mix(c,q,u));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],m=mix(mix(a,b,.5),c,.10);ctx.quadraticCurveTo(m.x,m.y,b.x,b.y)}ctx.closePath();ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawVictoryParticles(){
+  if(!pendingWin)return;const t=clock-pendingWin.start;
+  for(const s of pendingWin.queue){if(!s.done)continue;const a=t-s.hit;if(a<0||a>=CFG.winSplatter)continue;const f=a/CFG.winSplatter;
+    for(const z of s.particles){const q=add(s.bug.q,mul(z.v,a*(1-.42*f)));ctx.fillStyle=`hsla(${z.h},78%,${53+f*8}%,${1-f*f})`;ctx.beginPath();ctx.ellipse(q.x,q.y,z.r*(1-.35*f),z.r*(1-.35*f)*.72,Math.atan2(z.v.y,z.v.x),0,TAU);ctx.fill()}
+  }
+}
+function hurt(reason){if(ended||clock<immune)return;SFX.play('hurt',.85);hearts--;immune=clock+CFG.immune;flash=clock+.22;logEvent('Heart lost: '+reason);if(mode!=='edge')abortCut('hit');note('Heart lost!');if(hearts<=0)finish(false)}
+function finish(win){
+  if(ended)return;
+  ended=true;held=false;ptr=null;
+  logEvent(win?'Level cleared':'Game over');
+  $('end-title').textContent=win?'Level Cleared!':'Out of hearts';
+  $('end-title').className=win?'win':'lose';
+  $('end-text').textContent=win?'Web complete · Level '+level:'Try this web again.';
+  const next=$('next'), end=$('end');
+  const continueLevel=()=>start(win?level+1:level);
+  next.textContent=win?'Next level':'Retry';
+  next.onclick=continueLevel;
+  end.classList.add('show');
+  for(const bug of bugs)SFX.cancel(bug.warnSound);
+  SFX.play(win?'win':'lose',win?.85:.70);
+  if(win){
+    $('fireworks').classList.add('show');
+    for(let i=0;i<6;i++)burst();
+    fireTimer=setInterval(burst,1000);
+    logEvent('Fireworks: start cue');
+    window.GiddyShuffle?.afterLevel(next, () => ended && next.onclick===continueLevel && end.classList.contains('show'));
+  }
+}
+function burst(){if(!ended)return;let el=document.createElement('div'),h=Math.random()*360;el.className='burst';el.style.left=15+Math.random()*70+'%';el.style.top=15+Math.random()*70+'%';let dots=[];for(let i=0;i<16;i++){let a=i*TAU/16,r=35+Math.random()*14;dots.push(`${Math.cos(a)*r}px ${Math.sin(a)*r}px 0 -2px hsl(${h} 85% 70%)`)}el.style.boxShadow=dots.join(',');$('fireworks').append(el);el.addEventListener('animationend',()=>el.remove(),{once:true})}
+function chewUpdate(b,dt){if(!history.length)return false;let h=history.at(-1),target=mix(h.a,h.b,.5),d=dist(b.q,target);if(chewing&&chewing.id!==b.id)return false;if(d>11&&!chewing){b.v=mul(unit(sub(target,b.q)),b.speed);return false}if(!chewing){chewing={id:b.id,start:clock,h,nextSound:clock};SFX.play('weaken',.46);logEvent('Chew: start cue')}if(clock>=chewing.nextSound){SFX.play('chew',.62);chewing.nextSound=clock+.15+Math.random()*.055}b.q=mix(b.q,target,Math.min(1,dt*7));if(clock-chewing.start>=CFG.chew){breakStrand(h,'🐛 Web reopened');logEvent('Chew: end cue (broken)')}return true}
+function updateBug(b,dt){if(boundaryBug(b)){b.path+=b.dir*b.speed*dt;b.q=locate(poly,b.path).q;return}if(b.type==='caterpillar'&&chewUpdate(b,dt))return;if(b.type==='mosquito'){let desired=mul(unit(sub(player.q,b.q)),b.speed);b.v=mul(unit(mix(b.v,desired,Math.min(1,dt*1.8))),b.speed)}if(b.type==='bee'){if(b.original&&clock>=b.spawn){b.spawn=clock+CFG.beeSpawn;let count=bugs.filter(x=>x.type==='bee'&&x.group===b.group).length;if(count<CFG.beeMax){let child=makeBug('bee',add(b.q,p(10,0)),{group:b.group,original:false});constrain(child);bugs.push(child);note('🐝 A new bee')}}if(b.attack==='warn'){if(clock>=b.until){b.attack='lunge';SFX.cancel(b.warnSound);b.warnSound=null;logEvent('Bee warning: end cue');b.until=clock+.45;b.v=mul(unit(sub(b.target,b.q)),225);SFX.play('bee',.60,1.25);logEvent('Bee lunge: start cue')}else return}else if(b.attack==='lunge'){if(clock>=b.until){b.attack='idle';b.cool=clock+CFG.beeCooldown;b.v=mul(unit(b.v),b.speed);logEvent('Bee lunge: end cue')}}else if(clock>=b.cool&&dist(b.q,player.q)<82){b.attack='warn';b.until=clock+CFG.beeWarn;b.target={...player.q};b.warnSound=SFX.play('beeWarn',.88,.70/CFG.beeWarn);logEvent('Bee warning: start cue');return}}
+if(b.type==='snail'&&clock>=b.lastTrail){trails.push({q:{...b.q},end:clock+7});b.lastTrail=clock+.22}b.q=add(b.q,mul(b.v,dt));constrain(b,true)}
+function tick(dt){if(ended||paused)return;clock+=dt;for(const t of tauts)if(!t.done&&clock-t.start>=CFG.taut){t.done=true;logEvent('Taut: end cue')}tauts=tauts.filter(t=>!t.done);if(pendingWin){updateVictory();updateHud();return}trails=trails.filter(t=>t.end>clock&&inside(poly,t.q));let speed=boost>clock?CFG.boost:1;let ants=bugs.some(b=>b.type==='ant'&&dist(b.q,player.q)<22);let slime=trails.some(t=>dist(t.q,player.q)<15);if(ants&&mode==='edge')speed*=.48;if(slime&&mode!=='edge')speed*=.55;
+for(const b of [...bugs]){if(!bugs.includes(b))continue;updateBug(b,dt)}
+let reached=false;if(mode==='edge'){player.s+=CFG.edge*speed*dt;player.q=locate(poly,player.s).q}else if(cut){let retreat=mode==='retreat';cut.t=clamp(cut.t+(retreat?-CFG.spin*CFG.retreat:CFG.spin)*speed*dt/cut.length,0,1);player.q=mix(cut.a,cut.b,cut.t);if(retreat&&cut.t<=0){player.s=nearestPath(poly,cut.a);cut=null;mode='edge';logEvent('Retreat: end cue')}else if(!retreat&&cut.t>=1)reached=true}
+for(const b of bugs){if(beneficial(b)||b.type==='ant')continue;let hit=mode!=='edge'&&cut&&(b.type==='mosquito'?dist(player.q,b.q)<b.r+9:segdist(cut.a,player.q,b.q)<b.r+2);if((b.type==='scorpion'||b.type==='bee'&&b.attack==='lunge')&&dist(b.q,player.q)<b.r+9)hit=true;if(hit){hurt(b.type);break}}if(reached&&mode==='spin'&&cut&&!ended)complete();updateHud()}
+function path(poly){ctx.beginPath();poly.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y));ctx.closePath()}function line(a,b,color,w=1,dash=[]){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
+// Draw actual strand segments, not a dark eraser over a filled polygon.
+function thinning(h){let f=h.hits===1?clamp((clock-(h.weakenedAt??clock))/CFG.beetleThin,0,1):0;if(chewing&&chewing.h===h)f=Math.max(f,clamp((clock-chewing.start)/CFG.chewThin,0,1));return f}
+function drawStrand(h){const f=thinning(h);if(f<=0){line(h.a,h.b,'#ffffff',2.2);return}ctx.save();ctx.lineCap='round';line(h.a,h.b,'#ffffff',2.2,[.1,5.7]);if(f<1){const width=2.2*(1-f);if(width>.015)line(h.a,h.b,'#ffffff',width)}ctx.restore()}
+function drawChewingBug(b){const age=Math.max(0,clock-chewing.start),phase=age*TAU*6,beat=Math.sin(phase),n=norm(chewing.h.a,chewing.h.b),t=unit(sub(chewing.h.b,chewing.h.a));ctx.save();ctx.translate(b.q.x+t.x*beat*2.8,b.q.y+t.y*beat*2.8);ctx.rotate(beat*.16);ctx.scale(1+.10*beat,1-.08*beat);ctx.fillText(species[b.type][0],0,0);ctx.restore();const mouth=mix(chewing.h.a,chewing.h.b,.5);ctx.save();ctx.lineCap='round';for(let i=Math.max(0,Math.floor((age-.36)/.075));i<=Math.floor(age/.075);i++){const elapsed=age-i*.075;if(elapsed<0||elapsed>=.36)continue;for(let k=0;k<2;k++){const a=i*2.39996+k*Math.PI*.76,v=42+((i*17+k*29)%37),d=add(mul(t,Math.cos(a)),mul(n,Math.sin(a))),q=add(mouth,mul(d,5+v*elapsed));q.y+=35*elapsed*elapsed;ctx.globalAlpha=1-elapsed/.36;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+d.x*3.5,q.y+d.y*3.5);ctx.stroke()}}ctx.restore()}
+function draw(){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);ctx.fillStyle='#15131e';ctx.fillRect(0,0,W,H);if(!poly.length)return;path(outer);ctx.fillStyle='#100f19';ctx.fill();for(const h of history){if(pendingWin&&h===pendingWin.rec)continue;ctx.save();path(h.captured);ctx.fillStyle='#332844';ctx.fill();ctx.clip();ctx.strokeStyle='#ffffff2b';ctx.lineWidth=.75;for(let i=-H;i<W+H;i+=18){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+H,H);ctx.stroke();ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-H,H);ctx.stroke()}ctx.restore()}
+path(poly);ctx.fillStyle='#12101b';ctx.fill();if(pendingWin){const f=clamp((clock-pendingWin.start-CFG.taut)/CFG.winFill,0,1);drawVictoryWeb(pendingWin.rec.captured,pendingWin.rec,f);drawVictoryWeb(pendingWin.region,pendingWin.rec,f);}
+path(outer);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke();
+ctx.save();for(const t of pendingWin?[]:trails){ctx.fillStyle=`rgba(135,190,100,${.15*clamp(t.end-clock,0,1)})`;ctx.beginPath();ctx.arc(t.q.x,t.q.y,13,0,TAU);ctx.fill()}ctx.restore();
+for(const h of history){if(tauts.some(t=>t.a===h.a&&t.b===h.b))continue;drawStrand(h)}
+for(const t of tauts){let f=clamp((clock-t.start)/CFG.taut,0,1),n=norm(t.a,t.b);ctx.beginPath();for(let i=0;i<=36;i++){let u=i/36,q=add(mix(t.a,t.b,u),mul(n,Math.sin(u*TAU*3)*Math.sin(f*TAU*3)*(1-f)*4));i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke()}
+if(cut){let a=cut.a,b=player.q,n=norm(a,b),l=dist(a,b);ctx.beginPath();for(let i=0;i<=Math.max(6,Math.ceil(l/4));i++){let steps=Math.max(6,Math.ceil(l/4)),u=i/steps,q=add(mix(a,b,u),mul(n,Math.sin(u*l*.19-clock*9)*Math.sin(Math.PI*u)*Math.min(4,l*.13)));i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke()}
+ctx.textAlign='center';ctx.textBaseline='middle';for(const b of bugs){if(b.type==='bee'&&b.attack==='warn'){ctx.strokeStyle='#f6c05c';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(b.q.x,b.q.y,25+Math.sin(clock*25)*3,0,TAU);ctx.stroke();ctx.setLineDash([]);line(b.q,b.target,'#f6c05c55',1,[4,4])}ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.font=`${b.r*2.15+4}px system-ui,"Noto Color Emoji",sans-serif`;if(chewing&&chewing.id===b.id){drawChewingBug(b)}else ctx.fillText(species[b.type][0],b.q.x+(b.attack==='warn'?Math.sin(clock*50)*2:0),b.q.y)}
+if(!ended||hearts>0){const hop=pendingWin?pendingWin.hop:0;if(hop>0){ctx.fillStyle='#09071070';ctx.beginPath();ctx.ellipse(player.q.x,player.q.y,14*(1-.35*hop),7*(1-.35*hop),0,0,TAU);ctx.fill()}ctx.save();ctx.translate(player.q.x,player.q.y-hop*23);ctx.scale(1+.25*hop,1+.25*hop);ctx.globalAlpha=clock<immune&&Math.floor(clock*12)%2===0?.35:1;ctx.fillStyle=boost>clock?'#f0b0ff':'#cbb9e6';ctx.beginPath();ctx.arc(0,0,15,0,TAU);ctx.fill();ctx.font='26px system-ui,"Noto Color Emoji",sans-serif';ctx.fillText('🕷️',0,0);ctx.restore()}drawVictoryParticles();if(clock<flash){ctx.fillStyle='#f54d7340';ctx.fillRect(0,0,W,H)}}
+// Touch, mouse and keyboard use the same hold state; pointer cancellation always retracts.
+$('stage').addEventListener('pointerdown',e=>{if(ptr!==null||e.button!==0||ended||paused||pendingWin||e.target.closest('button,a,.overlay'))return;e.preventDefault();ptr=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}press()});function pointerEnd(e){if(ptr===e.pointerId){ptr=null;release()}}cv.addEventListener('pointerup',pointerEnd);cv.addEventListener('pointercancel',pointerEnd);cv.addEventListener('lostpointercapture',pointerEnd);window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();press()}});window.addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();release()}});window.addEventListener('blur',()=>{ptr=null;release()});document.addEventListener('visibilitychange',()=>{if(document.hidden){ptr=null;release()}});
+$('btn-info').onclick=()=>{if(ended||pendingWin)return;release();SFX.stop();paused=true;$('info').classList.add('show');logEvent('Info open')};$('close-info').onclick=()=>{paused=false;$('info').classList.remove('show');logEvent('Info closed')};$('btn-debug-toggle').onclick=()=>$('debug-panel').classList.toggle('show');$('btn-debug-restart').onclick=()=>start(level);$('btn-logs').onclick=async()=>{let value=log.join('\n');try{await navigator.clipboard.writeText(value);note('Debug logs copied')}catch{$('logbox').querySelector('textarea').value=value;$('logbox').style.display='block';paused=true}};$('close-log').onclick=()=>{$('logbox').style.display='none';paused=$('info').classList.contains('show')};
+const SCALE_FACTOR=1;function resize(){let stage=$('stage');let scale=Math.min((innerWidth-16)/stage.offsetWidth,(innerHeight-16)/stage.offsetHeight)*SCALE_FACTOR;stage.style.transform=`scale(${Math.max(.1,scale)})`;let dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}window.addEventListener('resize',resize);let prev=performance.now(),acc=0;function frame(now){let dt=Math.min(.08,(now-prev)/1000);prev=now;if(!ended&&!paused){acc+=dt;while(acc>=1/120){tick(1/120);acc-=1/120}}else acc=0;draw();requestAnimationFrame(frame)}start(1);resize();requestAnimationFrame(frame);
+// Read-only inspection and deterministic level entry for development tests.
+window.WebWeaver={inspect:()=>({level,hearts,mode,progress:progress(),displayProgress:displayProgress(),goal:goal(),player:{...player},polygon:poly.map(a=>({...a})),bugs:bugs.map(b=>({type:b.type,q:{...b.q}})),ended,history:history.length,strands:history.map(h=>({a:h.a,b:h.b,hits:h.hits||0,thinning:thinning(h)})),chewing:chewing?{id:chewing.id,elapsed:clock-chewing.start}:null,clock,victory:pendingWin?{phase:pendingWin.phase,elapsed:clock-pendingWin.start,duration:pendingWin.end,hits:pendingWin.queue.filter(s=>s.done).length,targets:pendingWin.queue.length}:null}),start,geometry:{area,clip,inside,intersect,norm},test:{press,release,tick,locate,nearestPath,complete,configure(o){Object.assign(CFG,o)}}};
+</script></body></html>
