@@ -171,7 +171,7 @@ html, body {
 }
 #app {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 100%; /* was height: 100% — a fixed height keeps #app pinned to
+  min-height: calc(100% - var(--giddy-skip-space, 0px)); /* was height: 100% — a fixed height keeps #app pinned to
     exactly the viewport size even when its content (title + hud + board +
     bottom-bar, all with gaps) needs more room than that, which combined
     with centering pushed the top/bottom rows outside the visible area.
@@ -978,7 +978,8 @@ function updateBoardScale(){
 
     const chromeHeight = titleEl.offsetHeight + hudEl.offsetHeight + bottomBarEl.offsetHeight
       + appPadV + totalGaps;
-    const trueAvailableHeight = window.innerHeight - chromeHeight;
+    const playHeight = window.GiddyShuffle?.availableHeight?.() ?? window.innerHeight;
+    const trueAvailableHeight = playHeight - chromeHeight;
 
     // BOARD_SCALE_FACTOR: per feedback, exact-fit sizing read as
     // conservative — requested +20%.
@@ -1007,7 +1008,7 @@ function updateBoardScale(){
     // fix) means the worst case is a few pixels of scroll, never a
     // silently clipped/invisible element — there's no failure mode here
     // as severe as the ones earlier versions were guarding against.
-    const BOARD_SCALE_FACTOR = 1.2;
+    const BOARD_SCALE_FACTOR = playHeight < window.innerHeight ? 1 : 1.2;
     let targetW = widthForBoardHeight(trueAvailableHeight * BOARD_SCALE_FACTOR);
 
     // also respect viewport WIDTH — a tall narrow phone shouldn't let the

@@ -81,9 +81,10 @@ body{background:radial-gradient(ellipse at 50% 0%,#d1f4ff 0%,#87cfff 34%,#479de6
 .selected .loose .piece{transform:none}
 .header,.status,.progress,.message,.tools,.footer{flex-shrink:0}
 html{scrollbar-gutter:stable}
+body{padding-bottom:var(--giddy-skip-space, 0px)}
 
 /* v0.16: compact mobile layout, with the hub link below the actions. */
-.game{gap:8px;padding:12px 14px max(10px,env(safe-area-inset-bottom));}
+.game{min-height:calc(100dvh - var(--giddy-skip-space, 0px));gap:8px;padding:12px 14px max(10px,env(safe-area-inset-bottom));}
 .header{min-height:30px;padding:0;}
 .title{font-size:clamp(18px,5.4vw,28px);font-weight:750;letter-spacing:0;line-height:1.2;text-shadow:none;white-space:nowrap;}
 .status{justify-content:flex-start;padding:0 3px;min-height:32px;}
@@ -203,7 +204,8 @@ function sizeBoard(){
  const chrome=Array.from(game.querySelectorAll(':scope > .header,:scope > .status,:scope > .tools,:scope > #home-row')).reduce((sum,row)=>{const c=getComputedStyle(row);return sum+row.getBoundingClientRect().height+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0)},0);
  const padding=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0)+(parseFloat(getComputedStyle(board).paddingTop)||0);
  const gap=(parseFloat(style.rowGap)||0)*4;
- const viewport=window.visualViewport?.height||innerHeight;
+ const screenHeight=window.visualViewport?.height||innerHeight;
+ const viewport=window.GiddyShuffle?.availableHeight?.(screenHeight)??screenHeight;
  const available=viewport-chrome-padding-gap-3;
  const sample=el.firstElementChild;
  const cap=sample?.querySelector('.cap')?.getBoundingClientRect().height||46;

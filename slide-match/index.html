@@ -1097,7 +1097,11 @@
         + outerHeight(document.getElementById('killer-instructions'))
         + outerHeight(document.getElementById('hard-mode-hint'));
 
-      const trueAvailableHeight = window.innerHeight - chromeHeight;
+      const playHeight = window.GiddyShuffle?.availableHeight?.() ?? window.innerHeight;
+      const shuffleFooter = playHeight < window.innerHeight
+        ? outerHeight(document.getElementById('action-row')) + outerHeight(document.getElementById('help-row'))
+        : 0;
+      const trueAvailableHeight = playHeight - chromeHeight - shuffleFooter;
 
       // grid aspect-ratio is 6/8 (width:height), so width = height * (6/8)
       let targetW = trueAvailableHeight * (6/8);

@@ -23,6 +23,9 @@
   ];
 
   const root = new URL('.', document.currentScript.src);
+  const eligibleGames = games.filter(game => game.shuffle !== false);
+  const currentPath = location.pathname.replace(/\/index\.html$/, '/');
+  const currentGame = eligibleGames.find(game => new URL(game.path, root).pathname === currentPath);
   const preferenceKey = 'giddygames.shuffle.enabled';
   const remainingKey = 'giddygames.shuffle.remaining';
   const advanceDelay = 2200;
@@ -60,9 +63,7 @@
     if (!isEnabled()) return false;
     if (navigating) return true;
 
-    const currentPath = location.pathname.replace(/\/index\.html$/, '/');
-    const choices = games.filter(game => game.shuffle !== false).map(game => game.path)
-      .filter(path => new URL(path, root).pathname !== currentPath);
+    const choices = eligibleGames.filter(game => game !== currentGame).map(game => game.path);
     const remaining = readRemaining().filter(path => choices.includes(path));
     const pool = remaining.length ? remaining : choices;
     if (!pool.length) return false;
@@ -106,10 +107,80 @@
     pending = { button, cancel };
   }
 
+  function availableHeight(height = window.innerHeight) {
+    const reserved = document.documentElement.style.getPropertyValue('--giddy-skip-space');
+    return height - (parseFloat(reserved) || 0);
+  }
+
+  function mountSkipButton() {
+    const style = document.createElement('style');
+    style.textContent = `
+      #giddy-skip-game {
+        position: fixed;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 13000;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #758094;
+        border-radius: 8px;
+        background: #181c26;
+        color: #fff;
+        font: 700 13px/1.25 system-ui, sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: 0 2px 8px #0006;
+      }
+      #giddy-skip-game[hidden] { display: none; }
+      #giddy-skip-game:focus-visible { outline: 2px solid #95bdff; outline-offset: 2px; }
+    `;
+    document.head.append(style);
+
+    const skip = document.createElement('button');
+    skip.id = 'giddy-skip-game';
+    skip.type = 'button';
+    skip.textContent = 'Skip Game';
+    skip.addEventListener('click', () => {
+      if (nextGame()) pending?.cancel();
+    });
+
+    const narrowScreen = window.matchMedia('(max-width: 480px) and (orientation: portrait)');
+    const documentRoot = document.documentElement;
+    const rootStyle = documentRoot.style;
+    function updateLayout() {
+      skip.hidden = !isEnabled();
+      const space = !skip.hidden && narrowScreen.matches
+        ? skip.offsetHeight + parseFloat(getComputedStyle(skip).bottom) + 8 + 'px'
+        : '';
+      if (rootStyle.getPropertyValue('--giddy-skip-space') === space) return false;
+      rootStyle.setProperty('--giddy-skip-space', space);
+      documentRoot.toggleAttribute('data-giddy-skip-dock', Boolean(space));
+      return true;
+    }
+
+    function refreshLayout() {
+      if (updateLayout()) window.dispatchEvent(new Event('resize'));
+    }
+
+    document.body.append(skip);
+    refreshLayout();
+    window.addEventListener('resize', updateLayout, true);
+    window.addEventListener('pageshow', refreshLayout);
+    window.addEventListener('storage', refreshLayout);
+  }
+
   window.addEventListener('pagehide', () => pending?.cancel());
   window.addEventListener('pageshow', () => { navigating = false; });
   window.addEventListener('storage', () => {
     if (!isEnabled()) pending?.cancel();
   });
-  window.GiddyShuffle = { games, isEnabled, setEnabled, nextGame, afterLevel };
+  window.GiddyShuffle = { games, isEnabled, setEnabled, nextGame, afterLevel, availableHeight };
+  if (currentGame && eligibleGames.length > 1) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountSkipButton, { once: true });
+    } else {
+      mountSkipButton();
+    }
+  }
 })();

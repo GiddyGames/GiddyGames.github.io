@@ -300,7 +300,7 @@ body[data-palette="yellow"] .wordpreview:not(.wrong),body[data-palette="flesh"] 
 
 /* GiddyGames Home row: standard purple outline, centered, relative hub link.
    The board uses the height remaining after the header, answers and controls. */
-#app{height:100dvh;min-height:100dvh;gap:8px;padding-top:10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#app{height:calc(100dvh - var(--giddy-skip-space, 0px));min-height:calc(100dvh - var(--giddy-skip-space, 0px));gap:8px;padding-top:10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #app>header,#app>.slots,#app>.toolbar,#home-row{flex:0 0 auto}
 #app .boardwrap,#app.expanded .boardwrap{flex:1 1 0;min-height:148px;margin:0;padding:0}
 #app #board,#app.expanded #board{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:100%;height:calc(100% - 18px);max-width:420px;max-height:none}
