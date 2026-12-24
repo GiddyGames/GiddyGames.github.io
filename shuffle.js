@@ -18,6 +18,7 @@
     { title: "Greebledoku",             path: "greebledoku/",             thumb: "", color: "linear-gradient(135deg,#636e72,#2d3436)", emoji: "👾" },
     { title: "Word Tile Finder",       path: "word-tile-finder/",       thumb: "", color: "linear-gradient(135deg,#3979c9,#244489)", emoji: "🔤" },
     { title: "Hanging Shapes Sort",    path: "hanging-shapes-sort/",    thumb: "", color: "linear-gradient(135deg,#16a6a1,#3155a6)", emoji: "🔷" },
+    { title: "Word Tree",              path: "word-tree/",              thumb: "", color: "linear-gradient(135deg,#38a878,#1c6583)", emoji: "🌳" },
   ];
 
   const root = new URL('.', document.currentScript.src);
