@@ -228,7 +228,7 @@
     gap:8px;
     justify-content:center;
   }
-  #btn-hub, #shuffle-next{
+  #btn-hub{
     margin-top:8px;
     margin-left:auto;
     margin-right:auto;
@@ -244,7 +244,7 @@
     white-space:nowrap;
     cursor:pointer;
   }
-  #btn-hub:active, #shuffle-next:active{ background:rgba(100,83,148,0.15); }
+  #btn-hub:active{ background:rgba(100,83,148,0.15); }
 
   #btn-mute{
     padding:6px 12px;
@@ -377,7 +377,6 @@
     cursor:pointer;
   }
 </style>
-<script src="../shuffle.js"></script>
 </head>
 <body>
 <canvas id="starfield"></canvas>
@@ -402,7 +401,6 @@
 
   <div id="action-row">
     <a id="btn-hub" href="../">Home</a>
-    <button id="shuffle-next" type="button" hidden>Next Game</button>
     <button id="btn-mute">🔊</button>
     <button id="btn-restart">Restart</button>
   </div>
@@ -1679,15 +1677,6 @@
     e.target.textContent = `Preview Rescale: ${on ? 'On' : 'Off'}`;
     updateBoardScale();
   });
-
-  const shuffleNext = document.getElementById('shuffle-next');
-  function updateShuffleButton(){
-    shuffleNext.hidden = !window.GiddyShuffle?.isEnabled();
-  }
-  shuffleNext.addEventListener('click', () => window.GiddyShuffle?.nextGame());
-  window.addEventListener('pageshow', updateShuffleButton);
-  window.addEventListener('storage', updateShuffleButton);
-  updateShuffleButton();
 
   // ---------- Tutorial overlay ----------
   document.getElementById('btn-info').addEventListener('click', ()=>{

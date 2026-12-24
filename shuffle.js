@@ -11,7 +11,7 @@
     { title: "Sort Stack",              path: "sort-stack/",              thumb: "", color: "linear-gradient(135deg,#ff6b6b,#c0392b)", emoji: "🧱" },
     { title: "Slide Match",             path: "slide-match/",             thumb: "", color: "linear-gradient(135deg,#8e6bff,#5b3fd9)", emoji: "🧩" },
     { title: "Lane Chomper",            path: "lane-chomper/",            thumb: "", color: "linear-gradient(135deg,#f39c12,#d68910)", emoji: "◀◀", iconColor: "#ffffff" },
-    { title: "Constellation Connections", path: "constellation-game/",     thumb: "", color: "linear-gradient(135deg,#1abc9c,#0d5c4a)", emoji: "⭐" },
+    { title: "Constellation Connections", path: "constellation-game/",     thumb: "", color: "linear-gradient(135deg,#1abc9c,#0d5c4a)", emoji: "⭐", shuffle: false },
     { title: "Learn Morse Code",        path: "learn-morse-code/",        thumb: "", color: "linear-gradient(135deg,#e74c3c,#c0392b)", emoji: "📡", shuffle: false },
     { title: "Tangle Match",            path: "tangle-match/",            thumb: "", color: "linear-gradient(135deg,#e056fd,#9b2fae)", emoji: "🪢" },
     { title: "Loop Organizer",          path: "loop-organizer/",          thumb: "", color: "linear-gradient(135deg,#2ecc71,#1a7f4a)", emoji: "🔁" },
