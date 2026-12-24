@@ -430,6 +430,7 @@
     font-size:11px; padding:0 14px 12px;
   }
 </style>
+<script src="../shuffle.js"></script>
 </head>
 <body>
 <div id="app">
@@ -1842,6 +1843,10 @@
     document.getElementById('overlay-win').classList.add('show');
     launchFireworks();
     playVictoryJingle();
+    window.GiddyShuffle?.afterLevel(
+      document.getElementById('btn-next'),
+      () => hasWon && document.getElementById('overlay-win').classList.contains('show')
+    );
   }
 
   function checkWin(){

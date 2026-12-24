@@ -405,6 +405,7 @@ html, body {
 }
 #debug-panel button:active{ background:#243440; }
 </style>
+<script src="../shuffle.js"></script>
 </head>
 <body>
 
@@ -1513,6 +1514,10 @@ function onWin(){
   playVictoryJingle();
   stopIdleHintTimer(); // game's over — no idle nudges should appear on the win screen
   launchFireworks();
+  window.GiddyShuffle?.afterLevel(
+    document.getElementById('btn-next'),
+    () => document.getElementById('overlay-win').classList.contains('show')
+  );
 }
 function closeWin(){
   document.getElementById('overlay-win').classList.remove('show');

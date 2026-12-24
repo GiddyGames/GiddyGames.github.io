@@ -38,7 +38,49 @@
     text-align:center;
     font-size:22px;
     letter-spacing:0.5px;
-    margin:8px 0 28px;
+    margin:0;
+  }
+  .hub-header{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:10px;
+    max-width:720px;
+    margin:0 auto 24px;
+  }
+  .hub-header h1{grid-column:2}
+  #shuffle-toggle{
+    justify-self:end;
+    white-space:nowrap;
+    background:#000;
+    border:1px solid #626978;
+  }
+  #shuffle-toggle[aria-pressed="true"], #shuffle-yes{background:#176537}
+  .shuffle-button{
+    font:700 14px system-ui,sans-serif;
+    color:#fff;
+    background:var(--card);
+    border:1px solid #626978;
+    border-radius:8px;
+    padding:8px 12px;
+    cursor:pointer;
+  }
+  .shuffle-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  #shuffle-dialog{
+    width:min(360px,calc(100% - 32px));
+    padding:22px;
+    color:var(--text);
+    background:var(--card);
+    border:1px solid #626978;
+    border-radius:12px;
+  }
+  #shuffle-dialog::backdrop{background:rgba(0,0,0,.7)}
+  #shuffle-dialog p{margin:0 0 16px;line-height:1.5}
+  .shuffle-options{display:flex;gap:8px;justify-content:end}
+  @media(max-width:480px){
+    .hub-header{grid-template-columns:1fr auto}
+    .hub-header h1{grid-column:1;text-align:left}
+    #shuffle-toggle{padding-inline:8px}
   }
   .grid{
     display:grid;
@@ -95,32 +137,45 @@
 </head>
 <body>
 
-<h1>🎮 Casual Games</h1>
+<header class="hub-header">
+  <h1>🎮 Casual Games</h1>
+  <button id="shuffle-toggle" class="shuffle-button" type="button" aria-label="Shuffle" aria-haspopup="dialog" aria-controls="shuffle-dialog" aria-pressed="false">Shuffle Off</button>
+</header>
 <div class="grid" id="grid"></div>
 
+<dialog id="shuffle-dialog" aria-labelledby="shuffle-prompt">
+  <p id="shuffle-prompt"><strong>Shuffle Games:</strong> Plays a different game after every level completed. Turn Shuffle on?</p>
+  <form method="dialog" class="shuffle-options">
+    <button id="shuffle-yes" class="shuffle-button" value="yes">Yes</button>
+    <button class="shuffle-button" value="no" autofocus>No</button>
+  </form>
+</dialog>
+
+<script src="shuffle.js"></script>
 <script>
-  // ---- ADD NEW GAMES HERE ----
-  // path: folder containing that game's index.html
-  // thumb: optional image path; omit or leave "" to use the placeholder
-  // color: optional placeholder background if no thumb (any CSS color/gradient)
-  // emoji: optional fallback glyph shown on the placeholder
-  const GAMES = [
-    { title: "Sort Stack",              path: "sort-stack/",              thumb: "", color: "linear-gradient(135deg,#ff6b6b,#c0392b)", emoji: "🧱" },
-    { title: "Slide Match",             path: "slide-match/",             thumb: "", color: "linear-gradient(135deg,#8e6bff,#5b3fd9)", emoji: "🧩" },
-    { title: "Lane Chomper",            path: "lane-chomper/",            thumb: "", color: "linear-gradient(135deg,#f39c12,#d68910)", emoji: "◀◀", iconColor: "#ffffff" },
-    { title: "Constellation Connections", path: "constellation-game/",     thumb: "", color: "linear-gradient(135deg,#1abc9c,#0d5c4a)", emoji: "⭐" },
-    { title: "Learn Morse Code",        path: "learn-morse-code/",        thumb: "", color: "linear-gradient(135deg,#e74c3c,#c0392b)", emoji: "📡" },
-    { title: "Tangle Match",            path: "tangle-match/",            thumb: "", color: "linear-gradient(135deg,#e056fd,#9b2fae)", emoji: "🪢" },
-    { title: "Loop Organizer",          path: "loop-organizer/",          thumb: "", color: "linear-gradient(135deg,#2ecc71,#1a7f4a)", emoji: "🔁" },
-    { title: "Greebledoku",             path: "greebledoku/",             thumb: "", color: "linear-gradient(135deg,#636e72,#2d3436)", emoji: "👾" },
-    { title: "Word Tile Finder",       path: "word-tile-finder/",       thumb: "", color: "linear-gradient(135deg,#3979c9,#244489)", emoji: "🔤" },
-    { title: "Hanging Shapes Sort",    path: "hanging-shapes-sort/",    thumb: "", color: "linear-gradient(135deg,#16a6a1,#3155a6)", emoji: "🔷" },
-  ];
-  // -----------------------------
+  const shuffleToggle = document.getElementById('shuffle-toggle');
+  const shuffleDialog = document.getElementById('shuffle-dialog');
+  function updateShuffleToggle(){
+    const enabled = GiddyShuffle.isEnabled();
+    shuffleToggle.setAttribute('aria-pressed', String(enabled));
+    shuffleToggle.textContent = enabled ? 'Shuffle On' : 'Shuffle Off';
+  }
+  shuffleToggle.addEventListener('click', () => {
+    shuffleDialog.returnValue = '';
+    shuffleDialog.showModal();
+  });
+  shuffleDialog.addEventListener('close', () => {
+    const answer = shuffleDialog.returnValue;
+    if(answer === 'yes' || answer === 'no') GiddyShuffle.setEnabled(answer === 'yes');
+    updateShuffleToggle();
+  });
+  window.addEventListener('pageshow', updateShuffleToggle);
+  window.addEventListener('storage', updateShuffleToggle);
+  updateShuffleToggle();
 
   const grid = document.getElementById('grid');
 
-  GAMES.forEach(game => {
+  GiddyShuffle.games.forEach(game => {
     const a = document.createElement('a');
     a.className = 'card';
     a.href = game.path;

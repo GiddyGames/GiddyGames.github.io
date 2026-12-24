@@ -541,6 +541,7 @@
     width:min(73.6vw, 336px) !important;
   }
 </style>
+<script src="../shuffle.js"></script>
 </head>
 <body>
 <div id="app">
@@ -2138,6 +2139,10 @@
       renderDiffuser();
       overlayWin.classList.add('show');
       launchFireworks();
+      window.GiddyShuffle?.afterLevel(
+        document.getElementById('btn-next'),
+        () => overlayWin.classList.contains('show')
+      );
     }
   }
 

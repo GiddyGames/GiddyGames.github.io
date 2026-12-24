@@ -1190,6 +1190,7 @@ body{
 }
 </style>
 
+<script src="../shuffle.js"></script>
 </head>
 <body>
 <div id="appScaleFrame">
@@ -2028,6 +2029,10 @@ loopFrame.classList.add('finale-running');
   finaleFinished=true;
 // Do NOT cancel circulation here — it continues behind the Game Won window.
   message.classList.add('show');
+  window.GiddyShuffle?.afterLevel(
+    document.getElementById('nextBtn'),
+    () => generation === gameGeneration && message.classList.contains('show')
+  );
 }
 
 function deadlockCondition(){

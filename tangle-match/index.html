@@ -315,6 +315,7 @@ svg.strings{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100
 }
 
 </style>
+<script src="../shuffle.js"></script>
 </head>
 <body>
 <div class="game">
@@ -731,7 +732,18 @@ function render(){
 
   });
   let left=[...Array(PAIRS).keys()].filter(p=>state.tiles.some(t=>t.pair===p&&!t.cleared)).length;
-  if(left===0) setTimeout(()=>{winEl.classList.add('show');launchFireworks();},220);
+  if(left===0 && !winEl.classList.contains('show')){
+    const completedState = state;
+    setTimeout(()=>{
+      if(state !== completedState || winEl.classList.contains('show')) return;
+      winEl.classList.add('show');
+      launchFireworks();
+      window.GiddyShuffle?.afterLevel(
+        document.getElementById('againBtn'),
+        () => state === completedState && winEl.classList.contains('show')
+      );
+    },220);
+  }
 }
 
 function pointerDown(e){

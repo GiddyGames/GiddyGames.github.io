@@ -390,6 +390,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
 </style>
+<script src="../shuffle.js"></script>
 </head>
 <body>
 <div id="appScaleFrame">
@@ -1068,6 +1069,10 @@ function runWinAnimation(sequenceId){
           victory.classList.add("show");
           victory.setAttribute("aria-hidden","false");
           startFireworks();
+          window.GiddyShuffle?.afterLevel(
+            document.getElementById("nextPuzzle"),
+            () => sequenceId === winSequenceId && victory.classList.contains("show")
+          );
         },720,sequenceId);
       }
     },600+n*300,sequenceId);
