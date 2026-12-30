@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pixel Gem Sort v0.35</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pixel Gem Sort v0.41</title><style>
 :root{color-scheme:light;--ink:#30334a;--purple:#7355b6;--line:#dfd9ee;}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(160deg,#f4efff,#e6f3fa);color:var(--ink);font:600 15px/1.25 system-ui,sans-serif;min-height:100dvh;overscroll-behavior:none}
@@ -229,21 +229,67 @@ to{transform:translateX(365%) skewX(-13deg)}
 #spyglass[aria-pressed="true"]{background:#ffe0f1;border-color:#ff1493;color:#b50063}
 .replay-controls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
 .replay-controls .small{min-height:44px;margin-top:6px}
-.hub-nav{grid-column:1/-1;text-align:center}
-.hub-nav a{display:inline-block;text-decoration:none}
-html[data-giddy-skip-dock] body{padding-bottom:var(--giddy-skip-space)}
-html[data-giddy-skip-dock] .boardwrap{max-width:min(100%,calc((100dvh - var(--giddy-skip-space)) * .55),510px)}
-</style></head><body><main class="app"><header class="top"><button class="icon" id="home" aria-label="Choose level">⌂</button><h1>Pixel Gem Sort</h1><button class="icon" id="info" aria-label="How to play">?</button></header><div class="level"><button id="prev" aria-label="Previous picture" title="Previous picture">‹</button><div class="level-id"><strong id="leveltitle"></strong><label class="map-size">Map Size <select id="mapSize" aria-label="Map Size"><option value="small">Easy</option><option value="medium">Medium</option><option value="large">Hard</option><option value="random" selected>Random</option></select></label></div><div class="selection-settings"><label class="range"><span>Tap Selection Size</span> <select id="radius" aria-label="Tap Selection Size"><option value=".13">Small</option><option value=".22" selected>Medium</option><option value=".34">Large</option><option value="2">All</option></select></label><label class="palette-mode"><span>Palette Only Colors Selection</span><input type="checkbox" id="paletteOnly" role="switch" aria-label="Palette Only Colors Selection"></label></div><button id="next" aria-label="Next picture" title="Next picture">›</button></div><div class="progress" role="progressbar" aria-label="Picture complete" aria-valuemin="0" aria-valuemax="100"><div id="progress"></div></div><div class="palette" id="palette" aria-label="Select gem color"></div><div class="boardwrap"><canvas id="board" aria-label="Puzzle board. Tap to select or place gems."></canvas></div><div class="sr-only" id="status" role="status" aria-live="polite"></div><div class="tray"><canvas id="shelf" aria-label="Overflow shelf. Tap to store or collect selected color."></canvas></div><div class="tools"><button class="small" id="undo">↶ Undo</button><button class="small" id="spyglass" aria-label="Spyglass: highlight empty board cells" aria-pressed="false" title="Highlight empty cells"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button class="small" id="restart">↻ Restart</button></div><nav class="hub-nav" aria-label="GiddyGames"><a class="small" href="../">Home</a></nav></main><div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div><script src="../shuffle.js"></script>
+
+/* Compact portrait phone layout. The shelf keeps its full capacity in at most
+   three rows; the board uses the vertical space remaining after the controls. */
+@media (orientation:portrait) and (max-width:599px){
+  .app{gap:6px;padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+  .top{padding:4px 7px;grid-template-columns:40px 1fr 40px}
+  .top h1{font-size:20px}
+  .icon{height:34px;min-width:34px}
+  .level{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 7px}
+  .selection-settings{gap:6px}
+  .level button{padding:4px 9px}
+  .range select,.map-size select{padding:4px}
+  .progress{height:6px}
+  .palette{padding:2px}
+  .boardwrap{max-width:min(100%,var(--phone-board-limit,55dvh));flex:none}
+  .tray{padding:4px 6px}
+  .tools{gap:5px}
+  .tools button{min-height:34px;padding:5px 8px}
+}
+
+/* Shorter mobile selection label and left-aligned settings. */
+.range .range-phone-label{display:none}
+@media (orientation:portrait) and (max-width:599px){
+  .range .range-desktop-label{display:none}
+  .range .range-phone-label{display:block;white-space:nowrap;line-height:1.1;flex:none;font-size:11px}
+  .range{flex-direction:row;gap:5px;flex-shrink:0}
+  .selection-settings{justify-content:flex-start;gap:clamp(10px,4vw,20px)}
+  .palette-mode{font-size:11px;gap:6px;min-width:0}
+  .palette-mode span{max-width:108px}
+}
+
+/* Compact shelf and standard hub/audio controls. */
+#home-row{display:flex;justify-content:center;align-items:center;gap:0;min-height:30px}
+#home-row a,#home-row button{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 12px;border:1px solid #645394;background:transparent;color:#645394;font:700 13px/1.2 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+#btn-hub{border-radius:8px 0 0 8px}
+#home-row #btn-mute{border-left:0;border-radius:0 8px 8px 0;min-width:42px}
+@media (orientation:portrait) and (max-width:599px){
+ .app{gap:4px;padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ .tray{padding:3px 5px;width:100%;max-width:min(100%,var(--phone-board-limit,55dvh));align-self:center;flex:none}
+ .tray canvas{margin:0;max-width:100%}
+ .tools button{min-height:32px;padding:4px 8px}
+ .palette .swatch{flex-basis:38px}
+}
+@media (orientation:landscape) and (max-height:650px), (min-width:720px) and (orientation:landscape){
+ .app{grid-template-rows:auto auto auto auto auto auto 1fr}
+ .boardwrap{grid-row:4/8}
+ #home-row{grid-column:2;grid-row:7;align-self:start}
+}
+.top h1{grid-column:2;grid-row:1}.top #info{grid-column:3;grid-row:1}
+</style></head><body><main class="app"><header class="top"><h1>Pixel Gem Sort</h1><button class="icon" id="info" aria-label="How to play">?</button></header><div class="level"><button id="prev" aria-label="Previous picture" title="Previous picture">‹</button><div class="level-id"><strong id="leveltitle"></strong><label class="map-size">Map Size <select id="mapSize" aria-label="Map Size"><option value="small">Easy</option><option value="medium">Medium</option><option value="large">Hard</option><option value="random" selected>Random</option></select></label></div><div class="selection-settings"><label class="range"><span class="range-desktop-label">Tap Selection Size</span><span class="range-phone-label" aria-hidden="true">Tap Select<br>Size</span> <select id="radius" aria-label="Tap Selection Size"><option value=".13">Small</option><option value=".22" selected>Medium</option><option value=".34">Large</option><option value="2">All</option></select></label><label class="palette-mode"><span>Palette Only Colors Selection</span><input type="checkbox" id="paletteOnly" role="switch" aria-label="Palette Only Colors Selection"></label></div><button id="next" aria-label="Next picture" title="Next picture">›</button></div><div class="progress" role="progressbar" aria-label="Picture complete" aria-valuemin="0" aria-valuemax="100"><div id="progress"></div></div><div class="palette" id="palette" aria-label="Select gem color"></div><div class="boardwrap"><canvas id="board" aria-label="Puzzle board. Tap to select or place gems."></canvas></div><div class="sr-only" id="status" role="status" aria-live="polite"></div><div class="tray"><canvas id="shelf" aria-label="Overflow shelf. Tap to store or collect selected color."></canvas></div><div class="tools"><button class="small" id="undo">↶ Undo</button><button class="small" id="spyglass" aria-label="Spyglass: highlight empty board cells" aria-pressed="false" title="Highlight empty cells"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button class="small" id="restart">↻ Restart</button></div><div id="home-row"><a id="btn-hub" href="../">Home</a><button id="btn-mute" aria-label="Mute sound" aria-pressed="false">🔊</button></div></main><div class="overlay" id="overlay" hidden><div class="modal" id="modal"></div></div><script src="../shuffle.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), board=$('board'), shelf=$('shelf');
 
 // Original synthesized sound effects; no audio downloads or dependencies.
-let audioCtx=null, audioBus=null, noiseBuffer=null;
+let audioCtx=null, audioBus=null, noiseBuffer=null, muted=false;
+$('btn-mute').onclick=()=>{muted=!muted;const b=$('btn-mute');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-pressed',String(muted));b.setAttribute('aria-label',muted?'Unmute sound':'Mute sound');if(audioBus)audioBus.gain.setValueAtTime(muted?0:.70,audioCtx.currentTime)};
 function unlockAudio(){
   try{
     if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-      audioCtx=new AC();audioBus=audioCtx.createGain();audioBus.gain.value=.70;
+      audioCtx=new AC();audioBus=audioCtx.createGain();audioBus.gain.value=muted?0:.70;
       const comp=audioCtx.createDynamicsCompressor();comp.threshold.value=-15;comp.knee.value=12;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.10;
       audioBus.connect(comp);comp.connect(audioCtx.destination);
       noiseBuffer=audioCtx.createBuffer(1,Math.ceil(audioCtx.sampleRate*.4),audioCtx.sampleRate);
@@ -267,6 +313,7 @@ function noise(t,d,amp,f0,f1,q=.8,attack=.003){
   n.connect(f);f.connect(g);g.connect(audioBus);n.start(t,Math.random()*.07);n.stop(t+d+.003);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect()};
 }
 function sound(kind){
+  if(muted)return;
   try{
     unlockAudio();if(!audioCtx||!audioBus)return;
     const t=audioCtx.currentTime+.008, p=kind==='place'?(.76+Math.random()*.48):(.94+Math.random()*.12);
@@ -405,7 +452,7 @@ function allBoardSources(){const sources=[];if(!active||won)return sources;for(l
 function allShelfSources(){const sources=[];if(!active||won)return sources;for(let i=0;i<tray.length;i++)if(tray[i]===active)sources.push({src:'t',i});return sources}
 function syncAutoSelection(){if(!autoAll())return;selectionAnchor=null;selected=allBoardSources();if(!selected.length)selected=allShelfSources()}
 function allPlacementSources(capacity){const sources=allBoardSources();if(sources.length<capacity)sources.push(...allShelfSources().slice(0,capacity-sources.length));return sources}
-function render(){const n=count(),pct=Math.round(n/grid.length*100);$('leveltitle').textContent=`Level ${levelNumber}`;$('mapSize').value=mapSize;$('prev').disabled=order.length<2;$('next').disabled=order.length<2;$('progress').style.width=`${pct}%`;$('progress').parentElement.setAttribute('aria-valuenow',pct);$('undo').disabled=!history.length;$('spyglass').disabled=won;renderPalette();syncAutoSelection();drawBoard();drawShelf()}
+function render(){const n=count(),pct=Math.round(n/grid.length*100);$('leveltitle').textContent=`Level ${levelNumber}`;$('mapSize').value=mapSize;$('prev').disabled=order.length<2;$('next').disabled=order.length<2;$('progress').style.width=`${pct}%`;$('progress').parentElement.setAttribute('aria-valuenow',pct);$('undo').disabled=!history.length;$('spyglass').disabled=won;renderPalette();syncAutoSelection();drawLayout()}
 function renderPalette(){const el=$('palette');const order=[...new Set(L.art)];const counts=Object.fromEntries(order.map(c=>[c,0]));for(let i=0;i<grid.length;i++)if(grid[i]&&!locked(i))counts[grid[i]]++;for(const c of tray)if(c)counts[c]++;const unfinished=order.filter(c=>counts[c]>0);if(active&&!unfinished.includes(active)){active=null;selected=[];selectionAnchor=null}if(unfinished.length===1&&active!==unfinished[0]){active=unfinished[0];selected=[];selectionAnchor=null}if(el.children.length!==order.length||[...el.children].some((b,i)=>b.dataset.color!==order[i])){el.innerHTML='';for(const c of order){let b=document.createElement('button');b.className='swatch';b.dataset.color=c;b.innerHTML=`<span class="sample" style="background:${facet(c)}"></span>`;b.onclick=()=>{if(won||remaining(c)===0)return;if(active===c&&selected.length&&!autoAll()){sound('clear')}else{sound('palette')}active=c;selected=[];selectionAnchor=null;render();message(remaining(c)?`${names[c]} selected. ${autoAll()?"Tap matching spaces or the shelf.":"Tap an area of gems."}`:`All ${names[c].toLowerCase()} gems are settled.`)};el.append(b)}}for(const b of el.children){let c=b.dataset.color, n=counts[c];b.classList.toggle('active',c===active);b.classList.toggle('done',n===0);b.disabled=n===0;b.setAttribute('aria-pressed',c===active);b.setAttribute('aria-label',n===0?`${names[c]}, complete`:`${names[c]}, ${n} gems remaining`);b.title=n===0?`${names[c]} complete`:names[c]}}
 function remaining(c){return grid.reduce((n,v,i)=>n+(v===c&&!locked(i)?1:0),0)+tray.filter(v=>v===c).length}
 function facet(c){return `conic-gradient(from 315deg,#ffffff46 0deg 90deg,#00000018 90deg 180deg,#00000037 180deg 270deg,#ffffff15 270deg 360deg), ${colors[c]}`}
@@ -415,7 +462,35 @@ function gem(ctx,x,y,s,c,sel=false){const h=colors[c];ctx.save();rr(ctx,x,y,s,s,
 function prepareCanvas(canvas,w,h){canvas.style.aspectRatio=`${w} / ${h}`;let cssWidth=canvas.getBoundingClientRect().width||w;let dpr=window.devicePixelRatio||1;let pw=Math.max(1,Math.round(cssWidth*dpr)),ph=Math.max(1,Math.round(cssWidth*h/w*dpr));if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;let ctx=canvas.getContext('2d');ctx.setTransform(pw/w,0,0,ph/h,0,0);ctx.clearRect(0,0,w,h);return ctx}
 function paintBoard(ctx,cells,sel=new Set(),highlight=false){for(let i=0;i<cells.length;i++){let x=i%L.w*C,y=Math.floor(i/L.w)*C,t=L.art[i],v=cells[i];ctx.fillStyle=colors[t];ctx.fillRect(x,y,C,C);if(highlight&&v===null){ctx.fillStyle='#ff1493';ctx.fillRect(x,y,C,C);continue}if(v===t){ctx.strokeStyle=rgba('#ffffff',.13);ctx.strokeRect(x+.5,y+.5,C-1,C-1);ctx.fillStyle='#ffffff13';ctx.fillRect(x+2,y+2,C-4,2)}else{ctx.fillStyle=v?'#00000017':'#00000050';rr(ctx,x+2,y+2,C-4,C-4,4);ctx.fill();ctx.strokeStyle=v?'#00000024':'#00000065';ctx.lineWidth=1;ctx.stroke();if(v)gem(ctx,x+3.3,y+3.3,C-6.6,v,sel.has(i));else{ctx.fillStyle=colors[t];ctx.beginPath();ctx.arc(x+C/2,y+C/2,2.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#00000065';ctx.lineWidth=.9;ctx.stroke()}}}}
 function drawBoard(){const ctx=prepareCanvas(board,L.w*C,L.h*C);paintBoard(ctx,grid,new Set(selected.filter(s=>s.src==='b').map(s=>s.i)),spyActive)}
-function shelfCols(){return Math.max(12,Math.ceil(L.cap/4))}
+// One shared column count for drawing, hit-testing and movement endpoints.
+const phoneLayout=matchMedia('(orientation:portrait) and (max-width:599px)');
+let phoneShelfCols=12;
+function shelfCols(){return phoneLayout.matches?phoneShelfCols:Math.max(12,Math.ceil(L.cap/4))}
+function fitPhoneBoard(){
+  const app=document.querySelector('.app');
+  if(!phoneLayout.matches){app.style.removeProperty('--phone-board-limit');return}
+  const style=getComputedStyle(app), parts=[...app.children].filter(el=>!el.classList.contains('sr-only'));
+  const otherHeight=parts.filter(el=>!el.classList.contains('boardwrap')&&!el.classList.contains('tray')).reduce((h,el)=>h+el.getBoundingClientRect().height,0);
+  const spacing=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+(parts.length-1)*parseFloat(style.rowGap);
+  const screenHeight=document.documentElement.clientHeight;
+  const playHeight=window.GiddyShuffle?.availableHeight?.(screenHeight)??screenHeight;
+  const available=playHeight-otherHeight-spacing-2;
+  const width=app.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  const frame=el=>{const st=getComputedStyle(el);return {x:['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((n,k)=>n+parseFloat(st[k]),0),y:['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((n,k)=>n+parseFloat(st[k]),0)}};
+  const b=frame(board.parentElement),t=frame(shelf.parentElement),ratio=L.w/L.h;
+  const maxHeight=Math.min(68,Math.max(46,document.documentElement.clientHeight*.095));
+  // Solve the shared width from the board and shelf heights together.
+  // Prefer up to three balanced rows, then wider rows if needed.
+  let bestWidth=width;
+  for(let targetRows=3;targetRows>=1;targetRows--){
+    const cols=Math.max(12,Math.ceil(L.cap/targetRows)),rows=Math.ceil(L.cap/cols),r=rows/cols;
+    const fit=Math.max(100,Math.min(width,(available-b.y+b.x/ratio-t.y+t.x*r)/(1/ratio+r)));
+    phoneShelfCols=cols;bestWidth=fit;
+    if((fit-t.x)*r<=maxHeight||targetRows===1)break;
+  }
+  app.style.setProperty('--phone-board-limit',`${Math.floor(bestWidth)}px`);
+}
+function drawLayout(){fitPhoneBoard();drawShelf();drawBoard()}
 function drawShelf(){let cols=shelfCols(),rows=Math.ceil(L.cap/cols);let ctx=prepareCanvas(shelf,cols*SC,rows*SC),sel=new Set(selected.filter(s=>s.src==='t').map(s=>s.i));for(let i=0;i<tray.length;i++){let x=i%cols*SC,y=Math.floor(i/cols)*SC;rr(ctx,x+1,y+1,SC-2,SC-2,4);ctx.fillStyle='#d8d2e2';ctx.fill();if(tray[i])gem(ctx,x+2,y+2,SC-4,tray[i],sel.has(i))}}
 // Selection and transfers.
 function pos(e,canvas,w,h){let r=canvas.getBoundingClientRect();return {x:Math.min(w-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*w))),y:Math.min(h-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*h)))}}
@@ -523,8 +598,8 @@ function win(){completedGames++;show(`<h2>Picture Complete!</h2><canvas id="prev
 }
 
 function home(){show(`<h2>Choose Map Size</h2><p>${gallery.length} pictures · All sizes</p><div class="levelpick"><button data-size="small">Easy · 16×16</button><button data-size="medium">Medium · 24×24</button><button data-size="large">Hard · 36×36</button><button data-size="random">Random · All sizes</button></div><p style="font-size:11px;color:var(--muted)">Artwork adapted from Google Noto Color Emoji.</p>${L?'<button class="primary" id="close">Resume</button>':''}`);document.querySelectorAll('[data-size]').forEach(btn=>btn.onclick=()=>{if(!L){openGenerated(btn.dataset.size);return}if(btn.dataset.size===mapSize){hide();return}$('mapSize').value=btn.dataset.size;requestMapSize()});if($('close'))$('close').onclick=hide}
-board.addEventListener('click',tapBoard);shelf.addEventListener('click',tapShelf);$('spyglass').onclick=spyglass;$('undo').onclick=()=>{let s=history.pop();if(!s)return;({grid,tray,active,selected,selectionAnchor}=s);replayFrames.length=s.replayLength;cancelFinish();clearMoveEffects();won=false;render();message('Last move undone.')};$('restart').onclick=()=>{if(winTimer!==null)return;show('<h2>Restart picture?</h2><p>Return to the original scramble.</p><button class="primary" id="yes">Restart</button> <button class="small" id="no">Cancel</button>');$('yes').onclick=()=>start(li,true);$('no').onclick=hide};$('home').onclick=()=>{if(winTimer===null)home()};$('info').onclick=()=>{if(winTimer!==null)return;show('<h2>How to play</h2><p>Choose a color at the top. The last unfinished color is selected automatically. Tap a broad area of the board to select all movable gems of that color, even separated ones. Touching movable gems of that color are also included, even outside the tap radius (including diagonals). Tap another area to settle gems into nearby empty matching cells. Leftovers stay selected. Tap selected gems again to deselect them, or tap another group of the same color to switch selection. Outside All mode, tap the active color again to clear your selection. Tap the shelf to store gems, or tap it with no selection to collect all gems of the chosen color. Tap the selected shelf gems again to deselect them. Use Tap Selection Size to make taps cover more or less of the board. Palette Only Colors Selection is off by default: tap a movable gem on the board or shelf to select its color and group. Turn it on to change colors only using the palette. With Tap Selection Size set to All, choosing a palette color automatically selects movable gems of that color on the board first, whether Palette Only Colors Selection is on or off. Shelf gems are selected automatically when no movable board gems of that color remain, or used to fill extra matching spaces when board gems run out during a placement. Tap the board to place gems or the shelf to store board gems. Selection stays active until the color or selection size changes. Map Size sets the puzzle difficulty: Easy, Medium, Hard, or Random. Changing size resizes the current picture and keeps that difficulty for future puzzles. Every picture is available at every difficulty. The gallery uses cropped, color-simplified emoji artwork without procedural scenery. Left and right cycle through the gallery; the same picture does not repeat until the gallery wraps. Tap the spyglass to highlight all empty board cells for a moment. The picture name and a replay of your progress appear when you finish. Settled gems stay in place.</p><button class="primary" id="close">Play</button>');$('close').onclick=hide};$('prev').onclick=previousPicture;$('next').onclick=nextPicture;let wasAutoAll=autoAll();function selectionSettingsChanged(){const now=autoAll();if(wasAutoAll!==now){selected=[];selectionAnchor=null}wasAutoAll=now;if(L)render()}$('mapSize').onchange=requestMapSize;$('radius').onchange=selectionSettingsChanged;$('paletteOnly').onchange=selectionSettingsChanged;openGalleryPicture();home();
-let redrawPending=false;function resizeDraw(){if(redrawPending)return;redrawPending=true;requestAnimationFrame(()=>{redrawPending=false;if(L){drawBoard();drawShelf()}})}window.addEventListener('resize',resizeDraw);if(window.ResizeObserver){const ro=new ResizeObserver(resizeDraw);ro.observe(board);ro.observe(shelf)}
+board.addEventListener('click',tapBoard);shelf.addEventListener('click',tapShelf);$('spyglass').onclick=spyglass;$('undo').onclick=()=>{let s=history.pop();if(!s)return;({grid,tray,active,selected,selectionAnchor}=s);replayFrames.length=s.replayLength;cancelFinish();clearMoveEffects();won=false;render();message('Last move undone.')};$('restart').onclick=()=>{if(winTimer!==null)return;show('<h2>Restart picture?</h2><p>Return to the original scramble.</p><button class="primary" id="yes">Restart</button> <button class="small" id="no">Cancel</button>');$('yes').onclick=()=>start(li,true);$('no').onclick=hide};$('info').onclick=()=>{if(winTimer!==null)return;show('<h2>How to play</h2><p>Reorganize the gems, start by selecting some then putting them on the shelf. From there, move gems around by tapping them then tapping on a matching color background.</p><p>Selection size is adjustable. You can click Palette Color Selection Only if a board is too dense and you want to select an isolated color.</p><button class="primary" id="close">Play</button>');$('close').onclick=hide};$('prev').onclick=previousPicture;$('next').onclick=nextPicture;let wasAutoAll=autoAll();function selectionSettingsChanged(){const now=autoAll();if(wasAutoAll!==now){selected=[];selectionAnchor=null}wasAutoAll=now;if(L)render()}$('mapSize').onchange=requestMapSize;$('radius').onchange=selectionSettingsChanged;$('paletteOnly').onchange=selectionSettingsChanged;openGalleryPicture();home();
+let redrawPending=false;function resizeDraw(){if(redrawPending)return;redrawPending=true;requestAnimationFrame(()=>{redrawPending=false;if(L){drawLayout()}})}window.addEventListener('resize',resizeDraw);if(window.ResizeObserver){const ro=new ResizeObserver(resizeDraw);ro.observe(board);ro.observe(shelf)}
 </script><!-- Artwork attribution: Google Noto Color Emoji, https://github.com/googlefonts/noto-emoji . Adapted to pixel puzzle grids (cropped, resized, palette simplified and contrast adjusted). No font files included.
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: noto-emoji
