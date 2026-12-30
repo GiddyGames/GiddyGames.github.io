@@ -20,6 +20,7 @@
     { title: "Hanging Shapes Sort",    path: "hanging-shapes-sort/",    thumb: "", color: "linear-gradient(135deg,#16a6a1,#3155a6)", emoji: "🔷" },
     { title: "Word Tree",              path: "word-tree/",              thumb: "", color: "linear-gradient(135deg,#38a878,#1c6583)", emoji: "🌳" },
     { title: "Web Weaver",             path: "web-weaver/",             thumb: "", color: "linear-gradient(135deg,#8161a8,#352753)", emoji: "🕸️" },
+    { title: "Pixel Gem Sort",         path: "pixel-gem-sort/",         thumb: "", color: "linear-gradient(135deg,#aa7cdd,#4c4d9d)", emoji: "💎" },
   ];
 
   const root = new URL('.', document.currentScript.src);
